@@ -24,4 +24,4 @@ Route::get('/debug/current-user-cards', function() {
         'cards' => $cards->toArray(),
     ]);
 })->middleware('auth');
-
+///asasasas
