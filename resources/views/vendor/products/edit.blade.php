@@ -1,0 +1,520 @@
+@extends('vendor.layout')
+
+@section('title', 'Ürün Düzenle')
+
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+        <i class="bi bi-pencil me-2"></i>Ürün Düzenle
+    </h2>
+    <a href="{{ route('vendor.products') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Geri Dön
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ route('vendor.products.update', $product->id) }}" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+            
+            <!-- Basic Information -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2 mb-3">Temel Bilgiler</h5>
+                </div>
+                <div class="col-md-6">
+                    <label for="name" class="form-label">Ürün Adı <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('name') is-invalid @enderror" 
+                           id="name" name="name" value="{{ old('name', $product->name) }}" required>
+                    @error('name')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col-md-6">
+                    <label for="category_id" class="form-label">Kategori <span class="text-danger">*</span></label>
+                    <select class="form-select @error('category_id') is-invalid @enderror" 
+                            id="category_id" name="category_id" required>
+                        <option value="">Kategori Seçin</option>
+                        @foreach($categories as $category)
+                            <option value="{{ $category->id }}" 
+                                    {{ old('category_id', $product->category_id) == $category->id ? 'selected' : '' }}>
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('category_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="sku" class="form-label">SKU</label>
+                    <input type="text" class="form-control @error('sku') is-invalid @enderror" 
+                           id="sku" name="sku" value="{{ old('sku', $product->sku) }}">
+                    @error('sku')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col-md-6">
+                    <label for="barcode" class="form-label">Barkod</label>
+                    <input type="text" class="form-control @error('barcode') is-invalid @enderror" 
+                           id="barcode" name="barcode" value="{{ old('barcode', $product->barcode) }}">
+                    @error('barcode')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="short_description" class="form-label">Kısa Açıklama <span class="text-danger">*</span></label>
+                    <textarea class="form-control @error('short_description') is-invalid @enderror" 
+                              id="short_description" name="short_description" rows="3" required>{{ old('short_description', $product->short_description) }}</textarea>
+                    @error('short_description')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col-md-6">
+                    <label for="long_description" class="form-label">Detaylı Açıklama <span class="text-danger">*</span></label>
+                    <textarea class="form-control @error('long_description') is-invalid @enderror" 
+                              id="long_description" name="long_description" rows="3" required>{{ old('long_description', $product->description) }}</textarea>
+                    @error('long_description')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
+            <!-- Category Attributes -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2 mb-3">Kategori Özellikleri</h5>
+                    <div id="category-attributes-container">
+                        <p class="text-muted">Kategori özellikleri yükleniyor...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2 mb-3">Fiyat Bilgileri</h5>
+                </div>
+                <div class="col-md-4">
+                    <label for="price" class="form-label">Satış Fiyatı (₺) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.01" class="form-control @error('price') is-invalid @enderror" 
+                           id="price" name="price" value="{{ old('price', $product->price) }}" required>
+                    @error('price')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col-md-4">
+                    <label for="compare_price" class="form-label">Karşılaştırma Fiyatı (₺)</label>
+                    <input type="number" step="0.01" class="form-control @error('compare_price') is-invalid @enderror" 
+                           id="compare_price" name="compare_price" value="{{ old('compare_price', $product->compare_price) }}">
+                    @error('compare_price')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col-md-4">
+                    <label for="cost_price" class="form-label">Maliyet Fiyatı (₺)</label>
+                    <input type="number" step="0.01" class="form-control @error('cost_price') is-invalid @enderror" 
+                           id="cost_price" name="cost_price" value="{{ old('cost_price', $product->cost_price) }}">
+                    @error('cost_price')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
+            <!-- Inventory -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2 mb-3">Stok Bilgileri</h5>
+                </div>
+                <div class="col-md-4">
+                    <label for="stock_quantity" class="form-label">Stok Miktarı</label>
+                    <input type="number" class="form-control @error('stock_quantity') is-invalid @enderror" 
+                           id="stock_quantity" name="stock_quantity" value="{{ old('stock_quantity', $product->stock_quantity) }}">
+                    @error('stock_quantity')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col-md-4">
+                    <label for="min_stock_level" class="form-label">Minimum Stok Seviyesi</label>
+                    <input type="number" class="form-control @error('min_stock_level') is-invalid @enderror" 
+                           id="min_stock_level" name="min_stock_level" value="{{ old('min_stock_level', $product->min_stock_level) }}">
+                    @error('min_stock_level')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col-md-4">
+                    <label for="weight" class="form-label">Ağırlık (kg)</label>
+                    <input type="number" step="0.01" class="form-control @error('weight') is-invalid @enderror" 
+                           id="weight" name="weight" value="{{ old('weight', $product->weight) }}">
+                    @error('weight')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
+            <!-- Current Images -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2 mb-3">Mevcut Resimler</h5>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Ana Resim</label>
+                    @php
+                        $mainImage = $product->main_image;
+                        $galleryImages = $product->gallery ? json_decode($product->gallery, true) : [];
+                    @endphp
+                    @if($mainImage)
+                        <div class="mb-2 position-relative">
+                            @if(str_starts_with($mainImage, 'http'))
+                                <img src="{{ $mainImage }}" class="img-thumbnail" style="max-height: 150px; max-width: 200px;" alt="Ana Resim">
+                                <small class="text-muted d-block">Dış bağlantı (URL)</small>
+                            @elseif(file_exists(public_path($mainImage)))
+                                <img src="{{ asset($mainImage) }}" class="img-thumbnail" style="max-height: 150px; max-width: 200px;" alt="Ana Resim">
+                                <small class="text-muted d-block">Yerel dosya</small>
+                                <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                        onclick="deleteImage({{ $product->id }}, 'main', '{{ $mainImage }}')" 
+                                        title="Ana resmi sil">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            @else
+                                <div class="bg-light p-3 text-center">
+                                    <i class="bi bi-image text-muted"></i>
+                                    <p class="text-muted mb-0">Resim bulunamadı</p>
+                                </div>
+                            @endif
+                        </div>
+                    @else
+                        <p class="text-muted">Ana resim bulunmuyor</p>
+                    @endif
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Galeri Resimleri</label>
+                    @if($galleryImages && count($galleryImages) > 0)
+                        <div class="row">
+                            @foreach($galleryImages as $image)
+                                <div class="col-6 mb-2 position-relative">
+                                    @if(str_starts_with($image, 'http'))
+                                        <img src="{{ $image }}" class="img-thumbnail" style="max-height: 100px; max-width: 120px;" alt="Galeri Resmi">
+                                        <small class="text-muted d-block">URL</small>
+                                    @elseif(file_exists(public_path($image)))
+                                        <img src="{{ asset($image) }}" class="img-thumbnail" style="max-height: 100px; max-width: 120px;" alt="Galeri Resmi">
+                                        <small class="text-muted d-block">Yerel</small>
+                                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1" 
+                                                onclick="deleteImage({{ $product->id }}, 'gallery', '{{ $image }}')" 
+                                                title="Galeri resmini sil">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    @else
+                                        <div class="bg-light p-2 text-center">
+                                            <i class="bi bi-image text-muted"></i>
+                                            <small class="text-muted d-block">Bulunamadı</small>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-muted">Galeri resmi bulunmuyor</p>
+                    @endif
+                </div>
+            </div>
+
+            <!-- New Images -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2 mb-3">Yeni Resimler (Değiştirmek için)</h5>
+                </div>
+                <div class="col-12">
+                    <label for="images" class="form-label">Yeni Ürün Resimleri</label>
+                    <input type="file" class="form-control @error('images') is-invalid @enderror" 
+                           id="images" name="images[]" accept="image/*" multiple>
+                    <small class="form-text text-muted">Birden fazla resim seçebilirsiniz. İlk resim ana resim olarak kullanılacaktır. Yeni resimler mevcut resimlerin yerine geçecektir.</small>
+                    @error('images')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2 mb-3">Durum Ayarları</h5>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
+                               value="1" {{ old('is_active', $product->is_active) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="is_active">
+                            Ürün Aktif
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_featured" name="is_featured" 
+                               value="1" {{ old('is_featured', $product->is_featured) ? 'checked' : '' }}>
+                        <label class="form-check-label" for="is_featured">
+                            Öne Çıkan Ürün
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>Değişiklikleri Kaydet
+                </button>
+                <a href="{{ route('vendor.products') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i>İptal
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section('scripts')
+<script>
+function deleteImage(productId, imageType, imagePath) {
+    if (!confirm('Bu resmi silmek istediğinizden emin misiniz?')) {
+        return;
+    }
+
+    // CSRF token'ı al
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    fetch(`/satici/products/${productId}/images`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrfToken,
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+            image_type: imageType,
+            image_path: imagePath
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Sayfayı yenile
+            location.reload();
+        } else {
+            alert('Hata: ' + (data.error || 'Resim silinirken bir hata oluştu'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Resim silinirken bir hata oluştu');
+    });
+}
+
+// Category attributes functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.getElementById('category_id');
+    const attributesContainer = document.getElementById('category-attributes-container');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    const productId = {{ $product->id }};
+
+    // Sayfa yüklendiğinde kategori özelliklerini yükle
+    loadCategoryAttributes();
+
+    categorySelect.addEventListener('change', function() {
+        loadCategoryAttributes();
+    });
+
+    function loadCategoryAttributes() {
+        const categoryId = categorySelect.value;
+        
+        if (!categoryId) {
+            attributesContainer.innerHTML = '<p class="text-muted">Önce bir kategori seçin, kategori özellikleri burada görünecektir.</p>';
+            return;
+        }
+
+        // Loading göster
+        attributesContainer.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Yükleniyor...</span></div><p class="mt-2">Kategori özellikleri yükleniyor...</p></div>';
+
+        // AJAX isteği gönder
+        fetch(`/satici/category-attributes?category_id=${categoryId}`, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.attributes.length > 0) {
+                // Mevcut özellik değerlerini al
+                fetch(`/satici/products/${productId}/attributes`, {
+                    method: 'GET',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    }
+                })
+                .then(response => response.json())
+                .then(attributeData => {
+                    renderAttributes(data.attributes, attributeData.values || {});
+                })
+                .catch(error => {
+                    console.error('Error loading attribute values:', error);
+                    renderAttributes(data.attributes, {});
+                });
+            } else {
+                attributesContainer.innerHTML = '<p class="text-muted">Bu kategori için özellik bulunmuyor.</p>';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            attributesContainer.innerHTML = '<div class="alert alert-danger">Kategori özellikleri yüklenirken bir hata oluştu.</div>';
+        });
+    }
+
+    function renderAttributes(attributes, existingValues) {
+        let html = '<div class="row">';
+        
+        attributes.forEach(function(attribute, index) {
+            const colClass = attributes.length > 4 ? 'col-md-6' : 'col-md-4';
+            const existingValue = existingValues[attribute.id] || '';
+            
+            html += `<div class="${colClass} mb-3">`;
+            html += `<label for="attribute_${attribute.id}" class="form-label">`;
+            html += attribute.name;
+            if (attribute.is_required) {
+                html += ' <span class="text-danger">*</span>';
+            }
+            html += '</label>';
+
+            switch (attribute.type) {
+                case 'text':
+                    html += `<input type="text" class="form-control" id="attribute_${attribute.id}" name="category_attributes[${attribute.id}]" value="${existingValue}" placeholder="${attribute.name}">`;
+                    break;
+                
+                case 'number':
+                    html += `<input type="number" class="form-control" id="attribute_${attribute.id}" name="category_attributes[${attribute.id}]" value="${existingValue}" placeholder="${attribute.name}">`;
+                    if (attribute.unit) {
+                        html += `<small class="form-text text-muted">Birim: ${attribute.unit}</small>`;
+                    }
+                    break;
+                
+                case 'select':
+                    html += `<select class="form-select" id="attribute_${attribute.id}" name="category_attributes[${attribute.id}]">`;
+                    html += '<option value="">Seçiniz...</option>';
+                    if (attribute.options && Array.isArray(attribute.options)) {
+                        attribute.options.forEach(function(option) {
+                            const selected = existingValue === option ? 'selected' : '';
+                            html += `<option value="${option}" ${selected}>${option}</option>`;
+                        });
+                    }
+                    html += '</select>';
+                    break;
+                
+                case 'multiselect':
+                    html += `<select class="form-select" id="attribute_${attribute.id}" name="category_attributes[${attribute.id}][]" multiple>`;
+                    if (attribute.options && Array.isArray(attribute.options)) {
+                        const existingArray = Array.isArray(existingValue) ? existingValue : (existingValue ? JSON.parse(existingValue) : []);
+                        attribute.options.forEach(function(option) {
+                            const selected = existingArray.includes(option) ? 'selected' : '';
+                            html += `<option value="${option}" ${selected}>${option}</option>`;
+                        });
+                    }
+                    html += '</select>';
+                    html += '<small class="form-text text-muted">Birden fazla seçim yapabilirsiniz (Ctrl/Cmd tuşu ile)</small>';
+                    break;
+                
+                case 'color':
+                    html += `<select class="form-select" id="attribute_${attribute.id}" name="category_attributes[${attribute.id}]">`;
+                    html += '<option value="">Renk Seçin...</option>';
+                    if (attribute.options && Array.isArray(attribute.options)) {
+                        attribute.options.forEach(function(option) {
+                            const selected = existingValue === option ? 'selected' : '';
+                            html += `<option value="${option}" style="background-color: ${getColorValue(option)}; color: ${getTextColor(option)}" ${selected}>${option}</option>`;
+                        });
+                    }
+                    html += '</select>';
+                    break;
+                
+                case 'size':
+                    html += `<select class="form-select" id="attribute_${attribute.id}" name="category_attributes[${attribute.id}]">`;
+                    html += '<option value="">Beden Seçin...</option>';
+                    if (attribute.options && Array.isArray(attribute.options)) {
+                        attribute.options.forEach(function(option) {
+                            const selected = existingValue === option ? 'selected' : '';
+                            html += `<option value="${option}" ${selected}>${option}</option>`;
+                        });
+                    }
+                    html += '</select>';
+                    break;
+                
+                case 'boolean':
+                    html += `<select class="form-select" id="attribute_${attribute.id}" name="category_attributes[${attribute.id}]">`;
+                    html += '<option value="">Seçiniz...</option>';
+                    const selectedYes = existingValue === '1' ? 'selected' : '';
+                    const selectedNo = existingValue === '0' ? 'selected' : '';
+                    html += `<option value="1" ${selectedYes}>Evet</option>`;
+                    html += `<option value="0" ${selectedNo}>Hayır</option>`;
+                    html += '</select>';
+                    break;
+                
+                default:
+                    html += `<input type="text" class="form-control" id="attribute_${attribute.id}" name="category_attributes[${attribute.id}]" value="${existingValue}" placeholder="${attribute.name}">`;
+            }
+
+            if (attribute.unit) {
+                html += `<small class="form-text text-muted">Birim: ${attribute.unit}</small>`;
+            }
+
+            html += '</div>';
+        });
+        
+        html += '</div>';
+        attributesContainer.innerHTML = html;
+    }
+
+    // Renk değerlerini döndüren fonksiyon
+    function getColorValue(colorName) {
+        const colorMap = {
+            'Siyah': '#000000',
+            'Beyaz': '#FFFFFF',
+            'Kahverengi': '#8B4513',
+            'Gri': '#808080',
+            'Mavi': '#0000FF',
+            'Kırmızı': '#FF0000',
+            'Yeşil': '#008000',
+            'Sarı': '#FFFF00',
+            'Pembe': '#FFC0CB',
+            'Mor': '#800080',
+            'Turuncu': '#FFA500',
+            'Lacivert': '#000080',
+            'Bej': '#F5F5DC',
+            'Krem': '#FFF8DC',
+            'Füme': '#696969',
+            'Bordo': '#800020',
+            'Haki': '#556B2F',
+            'Turkuaz': '#40E0D0',
+            'Altın': '#FFD700',
+            'Gümüş': '#C0C0C0',
+            'Bronz': '#CD7F32'
+        };
+        return colorMap[colorName] || '#FFFFFF';
+    }
+
+    // Metin rengini belirleyen fonksiyon
+    function getTextColor(colorName) {
+        const lightColors = ['Beyaz', 'Sarı', 'Krem', 'Bej', 'Turkuaz', 'Altın', 'Gümüş'];
+        return lightColors.includes(colorName) ? '#000000' : '#FFFFFF';
+    }
+});
+</script>
+@endsection

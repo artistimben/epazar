@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<categories>
+    <category>
+        <name>Elektronik</name>
+        <description>Elektronik ürünler kategorisi</description>
+        <parent_id></parent_id>
+        <is_active>true</is_active>
+    </category>
+    
+    <category>
+        <name>Telefon & Aksesuar</name>
+        <description>Telefon ve aksesuarları kategorisi</description>
+        <parent_id>1</parent_id>
+        <is_active>true</is_active>
+    </category>
+    
+    <category>
+        <name>Bilgisayar</name>
+        <description>Bilgisayar ve aksesuarları kategorisi</description>
+        <parent_id>1</parent_id>
+        <is_active>true</is_active>
+    </category>
+    
+    <category>
+        <name>Ev & Yaşam</name>
+        <description>Ev ve yaşam ürünleri kategorisi</description>
+        <parent_id></parent_id>
+        <is_active>true</is_active>
+    </category>
+    
+    <category>
+        <name>Mobilya</name>
+        <description>Mobilya kategorisi</description>
+        <parent_id>4</parent_id>
+        <is_active>true</is_active>
+    </category>
+    
+    <category>
+        <name>Dekorasyon</name>
+        <description>Dekorasyon ürünleri kategorisi</description>
+        <parent_id>4</parent_id>
+        <is_active>true</is_active>
+    </category>
+    
+    <category>
+        <name>Moda</name>
+        <description>Moda ve giyim kategorisi</description>
+        <parent_id></parent_id>
+        <is_active>true</is_active>
+    </category>
+    
+    <category>
+        <name>Erkek Giyim</name>
+        <description>Erkek giyim kategorisi</description>
+        <parent_id>7</parent_id>
+        <is_active>true</is_active>
+    </category>
+    
+    <category>
+        <name>Kadın Giyim</name>
+        <description>Kadın giyim kategorisi</description>
+        <parent_id>7</parent_id>
+        <is_active>true</is_active>
+    </category>
+</categories>

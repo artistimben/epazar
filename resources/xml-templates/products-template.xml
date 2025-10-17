@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<products>
+    <product>
+        <name>Örnek Ürün 1</name>
+        <description>Bu ürün için detaylı açıklama buraya yazılır.</description>
+        <short_description>Kısa ürün açıklaması</short_description>
+        <sku>SKU-001</sku>
+        <barcode>1234567890123</barcode>
+        <price>99.99</price>
+        <compare_price>149.99</compare_price>
+        <cost_price>50.00</cost_price>
+        <stock_quantity>100</stock_quantity>
+        <weight>1.5</weight>
+        <is_active>true</is_active>
+        <category>Elektronik</category>
+        <images>
+            <image>https://example.com/image1.jpg</image>
+            <image>https://example.com/image2.jpg</image>
+            <image>https://example.com/image3.jpg</image>
+        </images>
+        <attributes>
+            <attribute>
+                <name>Renk</name>
+                <value>Siyah</value>
+            </attribute>
+            <attribute>
+                <name>Boyut</name>
+                <value>15.6 inç</value>
+            </attribute>
+            <attribute>
+                <name>Marka</name>
+                <value>Örnek Marka</value>
+            </attribute>
+        </attributes>
+    </product>
+    
+    <product>
+        <name>Örnek Ürün 2</name>
+        <description>İkinci ürün için detaylı açıklama.</description>
+        <short_description>İkinci ürün kısa açıklama</short_description>
+        <sku>SKU-002</sku>
+        <barcode>1234567890124</barcode>
+        <price>199.99</price>
+        <compare_price>299.99</compare_price>
+        <cost_price>100.00</cost_price>
+        <stock_quantity>50</stock_quantity>
+        <weight>2.0</weight>
+        <is_active>true</is_active>
+        <category>Ev & Yaşam</category>
+        <images>
+            <image>https://example.com/product2-image1.jpg</image>
+            <image>https://example.com/product2-image2.jpg</image>
+        </images>
+        <attributes>
+            <attribute>
+                <name>Materyal</name>
+                <value>Ahşap</value>
+            </attribute>
+            <attribute>
+                <name>Boyutlar</name>
+                <value>120x80x40 cm</value>
+            </attribute>
+        </attributes>
+    </product>
+</products>

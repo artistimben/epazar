@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Notification extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'vendor_id',
+        'type',
+        'title',
+        'message',
+        'data',
+        'action_url',
+        'priority',
+        'is_read',
+        'read_at'
+    ];
+
+    protected $casts = [
+        'data' => 'array',
+        'is_read' => 'boolean',
+        'read_at' => 'datetime',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function vendor(): BelongsTo
+    {
+        return $this->belongsTo(Vendor::class);
+    }
+
+    public function scopeUnread($query)
+    {
+        return $query->where('is_read', false);
+    }
+
+    public function scopeRead($query)
+    {
+        return $query->where('is_read', true);
+    }
+
+    public function scopeByType($query, $type)
+    {
+        return $query->where('type', $type);
+    }
+
+    public function scopeHighPriority($query)
+    {
+        return $query->whereIn('priority', ['high', 'urgent']);
+    }
+
+    public function markAsRead()
+    {
+        $this->update([
+            'is_read' => true,
+            'read_at' => now()
+        ]);
+    }
+
+    public function markAsUnread()
+    {
+        $this->update([
+            'is_read' => false,
+            'read_at' => null
+        ]);
+    }
+
+    public function getIconAttribute(): string
+    {
+        $icons = [
+            'order' => 'fas fa-shopping-cart',
+            'message' => 'fas fa-envelope',
+            'product' => 'fas fa-box',
+            'payment' => 'fas fa-money-bill',
+            'return' => 'fas fa-undo',
+            'review' => 'fas fa-star',
+            'stock' => 'fas fa-warehouse',
+            'promotion' => 'fas fa-tags',
+        ];
+
+        return $icons[$this->type] ?? 'fas fa-bell';
+    }
+
+    public function getColorAttribute(): string
+    {
+        $colors = [
+            'order' => 'primary',
+            'message' => 'info',
+            'product' => 'success',
+            'payment' => 'success',
+            'return' => 'warning',
+            'review' => 'warning',
+            'stock' => 'danger',
+            'promotion' => 'purple',
+        ];
+
+        return $colors[$this->type] ?? 'secondary';
+    }
+}
+
