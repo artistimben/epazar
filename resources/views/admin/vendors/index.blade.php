@@ -148,7 +148,7 @@
                                     </div>
                                     <div>
                                         <strong>{{ $vendor->business_name ?? 'İşletme Adı Yok' }}</strong>
-                                        <br><small class="text-muted">{{ $vendor->user->name ?? 'Sahip Adı Yok' }}</small>
+                                        <br><small class="text-muted">ID: {{ $vendor->id }}</small>
                                     </div>
                                 </div>
                             </td>
@@ -163,19 +163,33 @@
                             </td>
                             <td>{{ $vendor->created_at ? \Carbon\Carbon::parse($vendor->created_at)->format('d.m.Y H:i') : '-' }}</td>
                             <td>
-                                <span class="badge bg-{{ $vendor->status == 'active' ? 'success' : 'danger' }}">
-                                    {{ $vendor->status == 'active' ? 'Aktif' : 'Pasif' }}
-                                </span>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" 
+                                           id="vendorStatus{{ $vendor->id }}" 
+                                           {{ $vendor->status == 'active' ? 'checked' : '' }}
+                                           onchange="toggleVendorStatus('{{ $vendor->id }}')">
+                                    <label class="form-check-label" for="vendorStatus{{ $vendor->id }}">
+                                        <span class="badge bg-{{ $vendor->status == 'active' ? 'success' : 'danger' }}">
+                                            {{ $vendor->status == 'active' ? 'Aktif' : 'Pasif' }}
+                                        </span>
+                                    </label>
+                                </div>
                             </td>
                             <td>
                                 <div class="btn-group" role="group">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="viewVendor({{ $vendor->id }})">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" 
+                                            onclick="viewVendor('{{ $vendor->id }}')" 
+                                            title="Görüntüle">
                                         <i class="bi bi-eye"></i>
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="editVendor({{ $vendor->id }})">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                            onclick="editVendor('{{ $vendor->id }}')" 
+                                            title="Düzenle">
                                         <i class="bi bi-pencil"></i>
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteVendor({{ $vendor->id }})">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            onclick="deleteVendor('{{ $vendor->id }}')" 
+                                            title="Sil">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>
@@ -200,23 +214,215 @@
     </div>
 </div>
 
+<!-- View Vendor Modal -->
+<div class="modal fade" id="viewVendorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Satıcı Detayları</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewVendorContent">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Vendor Modal -->
+<div class="modal fade" id="editVendorModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Satıcı Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editVendorForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editVendorId">
+                    <div class="mb-3">
+                        <label class="form-label">İşletme Adı</label>
+                        <input type="text" class="form-control" id="editVendorBusinessName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-posta</label>
+                        <input type="email" class="form-control" id="editVendorEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Telefon</label>
+                        <input type="text" class="form-control" id="editVendorPhone">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Durum</label>
+                        <select class="form-select" id="editVendorStatus" required>
+                            <option value="active">Aktif</option>
+                            <option value="inactive">Pasif</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
+    // CSRF token setup for AJAX requests
+    const csrfToken = '{{ csrf_token() }}';
+    
     function viewVendor(id) {
-        alert('Satıcı detayları yakında eklenecek. ID: ' + id);
+        const modal = new bootstrap.Modal(document.getElementById('viewVendorModal'));
+        modal.show();
+        
+        fetch(`/admin/vendors/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const vendor = data.vendor;
+                    document.getElementById('viewVendorContent').innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table">
+                                    <tr><th>ID:</th><td>${vendor.id}</td></tr>
+                                    <tr><th>İşletme Adı:</th><td>${vendor.business_name || '-'}</td></tr>
+                                    <tr><th>E-posta:</th><td>${vendor.business_email || '-'}</td></tr>
+                                    <tr><th>Telefon:</th><td>${vendor.business_phone || '-'}</td></tr>
+                                    <tr><th>Durum:</th><td><span class="badge bg-${vendor.status === 'active' ? 'success' : 'danger'}">${vendor.status === 'active' ? 'Aktif' : 'Pasif'}</span></td></tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table">
+                                    <tr><th>Kayıt Tarihi:</th><td>${new Date(vendor.created_at).toLocaleString('tr-TR')}</td></tr>
+                                    <tr><th>Son Güncelleme:</th><td>${new Date(vendor.updated_at).toLocaleString('tr-TR')}</td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('viewVendorContent').innerHTML = 
+                        '<div class="alert alert-danger">Satıcı bulunamadı</div>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('viewVendorContent').innerHTML = 
+                    '<div class="alert alert-danger">Hata oluştu</div>';
+            });
     }
 
     function editVendor(id) {
-        alert('Satıcı düzenleme yakında eklenecek. ID: ' + id);
+        fetch(`/admin/vendors/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const vendor = data.vendor;
+                    document.getElementById('editVendorId').value = vendor.id;
+                    document.getElementById('editVendorBusinessName').value = vendor.business_name || '';
+                    document.getElementById('editVendorEmail').value = vendor.business_email || '';
+                    document.getElementById('editVendorPhone').value = vendor.business_phone || '';
+                    document.getElementById('editVendorStatus').value = vendor.status || 'active';
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('editVendorModal'));
+                    modal.show();
+                } else {
+                    alert('Satıcı bulunamadı');
+                }
+            })
+            .catch(error => {
+                alert('Hata oluştu');
+            });
     }
 
+    document.getElementById('editVendorForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const id = document.getElementById('editVendorId').value;
+        const formData = {
+            business_name: document.getElementById('editVendorBusinessName').value,
+            business_email: document.getElementById('editVendorEmail').value,
+            business_phone: document.getElementById('editVendorPhone').value,
+            status: document.getElementById('editVendorStatus').value
+        };
+        
+        fetch(`/admin/vendors/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.error || 'Hata oluştu');
+            }
+        })
+        .catch(error => {
+            alert('Güncelleme hatası');
+        });
+    });
+
     function deleteVendor(id) {
-        if (confirm('Bu satıcıyı silmek istediğinizden emin misiniz?')) {
-            alert('Satıcı silme yakında eklenecek. ID: ' + id);
+        if (!confirm('Bu satıcıyı silmek istediğinizden emin misiniz?')) {
+            return;
         }
+        
+        fetch(`/admin/vendors/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.error || 'Silme hatası');
+            }
+        })
+        .catch(error => {
+            alert('Silme hatası');
+        });
+    }
+
+    function toggleVendorStatus(id) {
+        fetch(`/admin/vendors/${id}/toggle`, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Refresh to show updated status
+                location.reload();
+            } else {
+                alert(data.error || 'Durum güncellenemedi');
+                // Revert checkbox
+                location.reload();
+            }
+        })
+        .catch(error => {
+            alert('Durum güncellenemedi');
+            location.reload();
+        });
     }
 
     function addVendor() {
-        alert('Yeni satıcı ekleme yakında eklenecek.');
+        alert('Yeni satıcı ekleme özelliği yakında eklenecek.');
     }
 </script>
 @endsection

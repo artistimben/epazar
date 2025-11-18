@@ -140,10 +140,10 @@
             <!-- Ağaç Görünümü -->
             <div id="treeView" style="display: block;">
                 <div class="tree-container" id="treeContainer">
-                    <!-- Tüm Trendyol Kategorileri -->
+                    <!-- Tüm Pazaryeri Kategorileri -->
                     @php
                         // JSON dosyasını oku ve kategorileri parse et
-                        $jsonFile = 'c:\\Users\\boztech\\Desktop\\trendyol_categories_2025-10-02_22-49-02.json';
+                        $jsonFile = 'c:\\Users\\boztech\\Desktop\\marketplace_categories_2025-10-02_22-49-02.json';
                         $jsonContent = file_get_contents($jsonFile);
                         $data = json_decode($jsonContent, true);
                         $categories = $data['categories'] ?? [];

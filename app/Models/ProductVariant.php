@@ -11,6 +11,8 @@ class ProductVariant extends Model
 {
     use HasFactory;
 
+    protected $connection = 'products_db';
+
     protected $fillable = [
         'product_id',
         'sku',

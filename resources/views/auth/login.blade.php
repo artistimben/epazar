@@ -13,127 +13,176 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         .login-card {
             background: white;
-            border-radius: 15px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             overflow: hidden;
-            max-width: 400px;
+            max-width: 450px;
             width: 100%;
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
         .login-header {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
-            padding: 2rem;
+            padding: 2.5rem 2rem;
             text-align: center;
         }
+        .login-header h3 {
+            margin: 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .login-header p {
+            margin: 0.5rem 0 0;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
         .login-body {
-            padding: 2rem;
+            padding: 2.5rem 2rem;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.5rem;
         }
         .form-control {
-            border-radius: 10px;
+            border-radius: 12px;
             border: 2px solid #e9ecef;
-            padding: 12px 15px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
             transition: all 0.3s ease;
         }
         .form-control:focus {
             border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
         }
         .btn-login {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border: none;
-            border-radius: 10px;
-            padding: 12px;
+            border-radius: 12px;
+            padding: 14px;
             font-weight: 600;
+            font-size: 1rem;
             transition: all 0.3s ease;
+            color: white;
         }
         .btn-login:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            color: white;
         }
         .alert {
-            border-radius: 10px;
+            border-radius: 12px;
             border: none;
+            padding: 1rem 1.25rem;
         }
-        .demo-credentials {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 15px;
-            margin-top: 20px;
-            font-size: 0.9rem;
+        .home-link {
+            text-align: center;
+            margin-top: 1.5rem;
         }
-        .demo-credentials h6 {
+        .home-link a {
             color: #667eea;
-            font-weight: 600;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .home-link a:hover {
+            text-decoration: underline;
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .info-box p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-4">
+            <div class="col-md-8 col-lg-6">
                 <div class="login-card">
                     <div class="login-header">
-                        <h3><i class="bi bi-person-circle me-2"></i>Giriş Yap</h3>
-                        <p class="mb-0">Hesabınıza giriş yapın</p>
+                        <h3><i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap</h3>
+                        <p>Hesabınıza giriş yapın</p>
                     </div>
                     <div class="login-body">
-                        <?php if (isset($_GET['error'])): ?>
-                            <div class="alert alert-danger">
-                                <?php if ($_GET['error'] === 'required'): ?>
-                                    Tüm alanları doldurunuz.
-                                <?php elseif ($_GET['error'] === 'invalid'): ?>
-                                    E-posta veya şifre hatalı.
-                                <?php endif; ?>
-                            </div>
-                        <?php endif; ?>
+                        <div class="info-box">
+                            <p><i class="bi bi-info-circle me-1"></i>Müşteri, Satıcı veya Admin olarak giriş yapabilirsiniz</p>
+                        </div>
 
-                        <form method="POST" action="/login">
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                @foreach ($errors->all() as $error)
+                                    <div>{{ $error }}</div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if (session('success'))
+                            <div class="alert alert-success">
+                                <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+                            </div>
+                        @endif
+
+                        <form method="POST" action="{{ route('login.submit') }}">
+                            @csrf
                             <div class="mb-3">
-                                <label for="email" class="form-label">E-posta</label>
-                                <input type="email" class="form-control" id="email" name="email" required>
+                                <label for="email" class="form-label">
+                                    <i class="bi bi-envelope me-1"></i>E-posta
+                                </label>
+                                <input type="email" class="form-control @error('email') is-invalid @enderror" 
+                                       id="email" name="email" value="{{ old('email') }}" required autofocus>
                             </div>
                             <div class="mb-3">
-                                <label for="password" class="form-label">Şifre</label>
-                                <input type="password" class="form-control" id="password" name="password" required>
+                                <label for="password" class="form-label">
+                                    <i class="bi bi-lock me-1"></i>Şifre
+                                </label>
+                                <input type="password" class="form-control @error('password') is-invalid @enderror" 
+                                       id="password" name="password" required>
                             </div>
                             <div class="mb-3 form-check">
-                                <input type="checkbox" class="form-check-input" id="remember">
+                                <input type="checkbox" class="form-check-input" id="remember" name="remember">
                                 <label class="form-check-label" for="remember">
                                     Beni hatırla
                                 </label>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-login w-100">
+                            <button type="submit" class="btn btn-login w-100">
                                 <i class="bi bi-box-arrow-in-right me-2"></i>Giriş Yap
                             </button>
                         </form>
 
-                        <div class="demo-credentials">
-                            <h6><i class="bi bi-info-circle me-2"></i>Test Kullanıcı Bilgileri:</h6>
-                            <div class="mb-2">
-                                <strong>Müşteri:</strong> customer@test.com<br>
-                                <small class="text-muted">Şifre: customer123</small>
-                            </div>
-                            <div class="text-center mt-2">
-                                <small class="text-muted">
-                                    <i class="bi bi-shop me-1"></i>Satıcı Girişi: 
-                                    <a href="/satici/login" class="text-decoration-none">/satici/login</a>
-                                </small><br>
-                                <small class="text-muted">
-                                    <i class="bi bi-shield-lock me-1"></i>Admin Girişi: 
-                                    <a href="/admin/login" class="text-decoration-none">/admin/login</a>
-                                </small>
-                            </div>
-                        </div>
-
-                        <div class="text-center mt-3">
+                        <div class="text-center mt-4">
                             <p class="mb-0">Hesabınız yok mu? 
-                                <a href="/register" class="text-decoration-none fw-bold" style="color: #667eea;">
+                                <a href="{{ route('register') }}" class="text-decoration-none fw-bold" style="color: #667eea;">
                                     Üye Ol
                                 </a>
                             </p>
+                        </div>
+
+                        <div class="home-link">
+                            <a href="{{ route('home') }}">
+                                <i class="bi bi-house-door me-1"></i>Ana Sayfaya Dön
+                            </a>
                         </div>
                     </div>
                 </div>

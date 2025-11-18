@@ -146,13 +146,13 @@ class LanguageController extends Controller
     /**
      * Switch language
      */
-    public function switchLanguage(Request $request): JsonResponse
+    public function switchLanguage(Request $request)
     {
         $request->validate([
-            'language' => 'required|string|in:' . implode(',', array_keys($this->languages)),
+            'locale' => 'required|string|in:' . implode(',', array_keys($this->languages)),
         ]);
 
-        $language = $request->language;
+        $language = $request->locale;
 
         // Set language in session
         Session::put('locale', $language);
@@ -162,20 +162,65 @@ class LanguageController extends Controller
 
         // Update user language preference if authenticated
         if (auth()->check()) {
-            DB::table('users')
+            $connection = auth()->user()->role === 'vendor' ? 'users_db' : 'users_db';
+            DB::connection($connection)
+                ->table('users')
                 ->where('id', auth()->id())
                 ->update([
-                    'language' => $language,
                     'updated_at' => now(),
                 ]);
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Dil başarıyla değiştirildi.',
-            'language' => $language,
-            'language_info' => $this->languages[$language],
+        // If AJAX request, return JSON
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Dil başarıyla değiştirildi.',
+                'language' => $language,
+                'language_info' => $this->languages[$language],
+            ]);
+        }
+
+        // Otherwise redirect back
+        return redirect()->back()->with('success', 'Dil başarıyla değiştirildi.');
+    }
+
+    /**
+     * Switch currency
+     */
+    public function switchCurrency(Request $request)
+    {
+        $request->validate([
+            'currency' => 'required|string|in:TRY,USD,EUR,GBP,SAR',
         ]);
+
+        $currency = $request->currency;
+
+        // Set currency in session
+        Session::put('currency', $currency);
+
+        // Update user currency preference if authenticated
+        if (auth()->check()) {
+            $connection = auth()->user()->role === 'vendor' ? 'users_db' : 'users_db';
+            DB::connection($connection)
+                ->table('users')
+                ->where('id', auth()->id())
+                ->update([
+                    'updated_at' => now(),
+                ]);
+        }
+
+        // If AJAX request, return JSON
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Para birimi başarıyla değiştirildi.',
+                'currency' => $currency,
+            ]);
+        }
+
+        // Otherwise redirect back
+        return redirect()->back()->with('success', 'Para birimi başarıyla değiştirildi.');
     }
 
     /**

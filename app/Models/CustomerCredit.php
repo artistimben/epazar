@@ -11,6 +11,8 @@ class CustomerCredit extends Model
 {
     use HasFactory;
 
+    protected $connection = 'users_db';
+
     protected $fillable = [
         'user_id',
         'balance',

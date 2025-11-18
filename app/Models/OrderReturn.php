@@ -10,6 +10,7 @@ class OrderReturn extends Model
 {
     use HasFactory;
 
+    protected $connection = 'orders_db';
     protected $table = 'returns';
 
     protected $fillable = [

@@ -10,7 +10,7 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">Kuponlar</h5>
-                <a href="{{ route('admin.coupons.create') }}" class="btn btn-trendyol">
+                <a href="{{ route('admin.coupons.create') }}" class="btn btn-brand">
                     <i class="bi bi-plus-circle me-2"></i>Yeni Kupon
                 </a>
             </div>
@@ -104,7 +104,7 @@
                         <i class="bi bi-ticket-perforated display-1 text-muted"></i>
                         <h5 class="mt-3">Henüz kupon bulunmuyor</h5>
                         <p class="text-muted">İlk kuponunuzu oluşturmak için yukarıdaki butona tıklayın.</p>
-                        <a href="{{ route('admin.coupons.create') }}" class="btn btn-trendyol">
+                        <a href="{{ route('admin.coupons.create') }}" class="btn btn-brand">
                             <i class="bi bi-plus-circle me-2"></i>Kupon Oluştur
                         </a>
                     </div>

@@ -75,14 +75,19 @@
     <div class="card-header">
         <div class="d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Elite Üyelik Durumun</h5>
-            <a href="{{ route('customer.elite') }}" class="btn btn-trendyol btn-sm">
+            <a href="{{ route('customer.elite') }}" class="btn btn-brand btn-sm">
                 Detaylar <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
     </div>
     <div class="card-body">
         @php
-            $membership = Auth::user()->eliteMembership;
+            try {
+                $membership = Auth::user()->eliteMembership;
+            } catch (\Exception $e) {
+                $membership = null;
+            }
+            
             if (!$membership) {
                 $membership = new \App\Models\EliteMembership([
                     'tier' => 'bronze',
@@ -90,8 +95,19 @@
                     'lifetime_spending' => Auth::user()->total_spent ?? 0,
                 ]);
             }
-            $progress = $membership->getProgressToNextTier();
-            $totalActivePoints = Auth::user()->getTotalActivePoints();
+            
+            try {
+                $progress = $membership->getProgressToNextTier();
+                $totalActivePoints = Auth::user()->getTotalActivePoints();
+            } catch (\Exception $e) {
+                $progress = [
+                    'spending_progress' => 0,
+                    'points_progress' => 0,
+                    'spending_remaining' => 1000,
+                    'points_remaining' => 500
+                ];
+                $totalActivePoints = 0;
+            }
         @endphp
         
         <div class="row align-items-center">
@@ -139,7 +155,7 @@
     <div class="card-header">
         <div class="d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Son Siparişler</h5>
-            <a href="{{ route('customer.orders') }}" class="btn btn-trendyol btn-sm">
+            <a href="{{ route('customer.orders') }}" class="btn btn-brand btn-sm">
                 Tümünü Gör <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
@@ -185,7 +201,7 @@
                                 @endswitch
                             </td>
                             <td class="text-end">
-                                <a href="#" class="btn btn-trendyol btn-sm">Detay</a>
+                                <a href="{{ route('customer.orders.show', $order->id) }}" class="btn btn-brand btn-sm">Detay</a>
                             </td>
                         </tr>
                         @endforeach
@@ -196,7 +212,7 @@
             <div class="text-center py-5">
                 <i class="bi bi-cart-x fs-1 text-muted"></i>
                 <p class="text-muted mt-3 mb-0">Henüz siparişiniz bulunmuyor</p>
-                <a href="{{ route('home') }}" class="btn btn-trendyol mt-3">
+                <a href="{{ route('home') }}" class="btn btn-brand mt-3">
                     <i class="bi bi-shop me-2"></i>Alışverişe Başla
                 </a>
             </div>
@@ -236,12 +252,12 @@
     .stats-number {
         font-size: 1.75rem;
         font-weight: 700;
-        color: var(--trendyol-text);
+        color: var(--brand-text);
         margin-bottom: 0.25rem;
     }
     
     .stats-label {
-        color: var(--trendyol-text-light);
+        color: var(--brand-text-light);
         font-size: 0.875rem;
         font-weight: 500;
     }
@@ -267,12 +283,12 @@
     .table th {
         border-top: none;
         font-weight: 600;
-        color: var(--trendyol-text);
+        color: var(--brand-text);
         font-size: 0.875rem;
     }
     
     .table td {
-        border-top: 1px solid var(--trendyol-border);
+        border-top: 1px solid var(--brand-border);
         font-size: 0.875rem;
     }
 </style>

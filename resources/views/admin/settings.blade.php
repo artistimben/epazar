@@ -12,7 +12,7 @@
         </div>
     </div>
 
-    <form id="settingsForm" action="/admin/settings/test" method="POST">
+    <form id="settingsForm" action="{{ route('admin.updateSettings') }}" method="POST">
         @csrf
         
         <!-- Debug: Current route -->
@@ -32,7 +32,7 @@
                                 <div class="mb-3">
                                     <label for="site_name" class="form-label">Site Adı</label>
                                     <input type="text" class="form-control" id="site_name" name="site_name" 
-                                           value="{{ $site_name ?? 'Ticaret Marketplace' }}" required>
+                                           value="{{ $site_name ?? 'Boztech Epazar' }}" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -255,7 +255,7 @@
         console.log('Saving all settings:', formData);
         
         // Send AJAX request
-        fetch('/admin/settings/test', {
+        fetch('{{ route("admin.testUpdate") }}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

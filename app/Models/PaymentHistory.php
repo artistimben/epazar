@@ -10,6 +10,7 @@ class PaymentHistory extends Model
 {
     use HasFactory;
 
+    protected $connection = 'payments_db';
     protected $table = 'payment_history';
 
     protected $fillable = [

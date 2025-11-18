@@ -333,6 +333,9 @@
                             <a href="/vendor/products/import" class="btn-outline-vendor">
                                 <i class="bi bi-upload me-2"></i>Toplu Yükleme
                             </a>
+                            <button id="deleteAllProductsBtn" class="btn btn-danger">
+                                <i class="bi bi-trash-fill me-2"></i>Tüm Ürünleri Sil
+                            </button>
                         </div>
                     </div>
 
@@ -658,5 +661,37 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Tüm Ürünleri Sil
+        document.getElementById('deleteAllProductsBtn')?.addEventListener('click', function() {
+            if (confirm('⚠️ DİKKAT! Tüm ürünlerinizi silmek üzeresiniz. Bu işlem geri alınamaz!\n\nDevam etmek istediğinizden emin misiniz?')) {
+                // İkinci onay
+                if (confirm('Son kez soruyoruz: TÜM ÜRÜNLERİNİZ SİLİNECEK!\n\nBu işlemi onaylıyor musunuz?')) {
+                    // AJAX isteği gönder
+                    fetch('/satici/products-delete-all', {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '<?php echo csrf_token(); ?>'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('✅ ' + data.message);
+                            window.location.reload();
+                        } else {
+                            alert('❌ Hata: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('❌ Bir hata oluştu. Lütfen tekrar deneyin.');
+                    });
+                }
+            }
+        });
+    </script>
 </body>
 </html>

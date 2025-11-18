@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use App\Models\Product;
 
 /**
  * Payment Controller - Ödeme Sistemi Entegrasyonu
@@ -20,6 +22,259 @@ use Illuminate\Support\Facades\Log;
  */
 class PaymentController extends Controller
 {
+    /**
+     * Show checkout page
+     */
+    public function checkout()
+    {
+        $cart = session()->get('cart', []);
+        
+        if (empty($cart)) {
+            return redirect()->route('sepet.index')->with('error', 'Sepetiniz boş.');
+        }
+        
+        $cartItems = [];
+        $subtotal = 0;
+        
+        foreach ($cart as $productId => $item) {
+            $product = Product::with('vendor')->find($productId);
+            if ($product) {
+                $priceInTry = $product->getPriceInTry();
+                $itemSubtotal = $priceInTry * $item['quantity'];
+                
+                $cartItems[] = [
+                    'product' => $product,
+                    'quantity' => $item['quantity'],
+                    'price' => $priceInTry,
+                    'subtotal' => $itemSubtotal
+                ];
+                $subtotal += $itemSubtotal;
+            }
+        }
+        
+        // KDV hesaplama (%20)
+        $taxRate = 0.20;
+        $taxAmount = $subtotal * $taxRate;
+        $total = $subtotal + $taxAmount;
+        
+        return view('payment.checkout', compact('cartItems', 'subtotal', 'taxAmount', 'total'));
+    }
+    
+    /**
+     * Complete checkout - Create order and process payment
+     */
+    public function completeCheckout(Request $request)
+    {
+        $request->validate([
+            'payment_method' => 'required|string',
+            'cardholder_name' => 'required_if:payment_method,credit_card|nullable|string',
+            'card_number' => 'required_if:payment_method,credit_card|nullable|string',
+            'expiry_date' => 'required_if:payment_method,credit_card|nullable|string',
+            'cvv' => 'required_if:payment_method,credit_card|nullable|string',
+            'order_note' => 'nullable|string',
+        ]);
+
+        $cart = session()->get('cart', []);
+        
+        if (empty($cart)) {
+            return redirect()->route('sepet.index')->with('error', 'Sepetiniz boş.');
+        }
+
+        try {
+            DB::beginTransaction();
+
+            // Prepare order items
+            $orderItems = [];
+            $subtotal = 0;
+            $firstVendorId = null;
+            
+            foreach ($cart as $productId => $item) {
+                $product = Product::with('vendor')->find($productId);
+                if (!$product) {
+                    continue;
+                }
+                
+                // Get first vendor ID for order
+                if ($firstVendorId === null && $product->vendor_id) {
+                    $firstVendorId = $product->vendor_id;
+                }
+                
+                $priceInTry = $product->getPriceInTry();
+                $itemSubtotal = $priceInTry * $item['quantity'];
+                
+                // Get vendor ID as string (UUID format)
+                $vendorId = $product->vendor_id;
+                if (is_numeric($vendorId)) {
+                    // If numeric, we need to get the UUID from vendors table
+                    $vendor = DB::connection('products_db')->table('vendors')->where('id', $vendorId)->first();
+                    $vendorId = $vendor->id ?? (string)$vendorId;
+                } else {
+                    $vendorId = (string)$vendorId;
+                }
+                
+                $orderItems[] = [
+                    'product_id' => $productId,
+                    'vendor_id' => $vendorId,
+                    'product_name' => $product->name,
+                    'product_sku' => $product->sku ?? 'SKU-' . $productId,
+                    'product_image' => $product->main_image ?? null,
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $priceInTry,
+                    'total_price' => $itemSubtotal,
+                ];
+                
+                $subtotal += $itemSubtotal;
+            }
+
+            if (empty($orderItems)) {
+                throw new \Exception('Sepetinizde geçerli ürün bulunamadı.');
+            }
+
+            // If no vendor found, use default vendor ID 1
+            if ($firstVendorId === null) {
+                $firstVendorId = 1;
+            }
+
+            // Calculate shipping cost from products
+            $totalShippingCost = 0;
+            $firstCarrierId = null;
+            foreach ($orderItems as $item) {
+                $product = Product::find($item['product_id']);
+                if ($product && $product->shipping_cost) {
+                    $totalShippingCost += $product->shipping_cost * $item['quantity'];
+                    if (!$firstCarrierId && $product->carrier_id) {
+                        $firstCarrierId = $product->carrier_id;
+                    }
+                }
+            }
+
+            // Calculate tax and total
+            $taxRate = 0.20;
+            $taxAmount = $subtotal * $taxRate;
+            $total = $subtotal + $taxAmount + $totalShippingCost;
+
+            // Generate order number
+            $orderNumber = 'ORD-' . date('Ymd') . '-' . str_pad(rand(1, 9999), 4, '0', STR_PAD_LEFT);
+
+            // Create order
+            $orderId = DB::connection('orders_db')->table('orders')->insertGetId([
+                'user_id' => Auth::id() ?? 1,
+                'vendor_id' => $firstVendorId,
+                'order_number' => $orderNumber,
+                'total_amount' => $total,
+                'subtotal' => $subtotal,
+                'tax_amount' => $taxAmount,
+                'shipping_cost' => $totalShippingCost,
+                'carrier_id' => $firstCarrierId,
+                'shipping_status' => 'preparing',
+                'status' => 'pending',
+                'payment_status' => 'pending',
+                'payment_method' => $request->payment_method,
+                'shipping_address' => Auth::user()->address ?? 'Adres bilgisi eksik',
+                'billing_address' => Auth::user()->address ?? 'Adres bilgisi eksik',
+                'notes' => $request->order_note,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // Create order items
+            foreach ($orderItems as $item) {
+                $product = Product::find($item['product_id']);
+                
+                $orderItemData = [
+                    'order_id' => $orderId,
+                    'product_id' => $item['product_id'],
+                    'vendor_id' => $item['vendor_id'],
+                    'product_name' => $item['product_name'],
+                    'product_sku' => $item['product_sku'],
+                    'product_image' => $item['product_image'],
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'], // order_items tablosunda 'unit_price' alanı var
+                    'total_price' => $item['total_price'], // order_items tablosunda 'total_price' alanı var
+                    'status' => 'pending',
+                    'shipping_status' => 'preparing',
+                    'carrier_id' => $product->carrier_id ?? null,
+                    'shipping_cost' => ($product->shipping_cost ?? 0) * $item['quantity'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ];
+                
+                DB::connection('orders_db')->table('order_items')->insert($orderItemData);
+
+                // Update product stock
+                Product::where('id', $item['product_id'])->decrement('stock_quantity', $item['quantity']);
+            }
+
+            // Process payment
+            $paymentData = [
+                'order_id' => $orderId,
+                'payment_method' => $request->payment_method,
+                'amount' => $total,
+                'currency' => 'TRY',
+            ];
+
+            if ($request->payment_method === 'credit_card') {
+                $paymentData['cardholder_name'] = $request->cardholder_name;
+                $paymentData['card_number'] = $request->card_number;
+                $paymentData['expiry_date'] = $request->expiry_date;
+                $paymentData['cvv'] = $request->cvv;
+            }
+
+            $paymentResult = $this->processPayment($request->payment_method, $paymentData);
+
+            if ($paymentResult['success']) {
+                // Update order status
+                DB::connection('orders_db')->table('orders')
+                    ->where('id', $orderId)
+                    ->update([
+                        'status' => 'processing',
+                        'payment_status' => 'paid',
+                        'updated_at' => now(),
+                    ]);
+
+                // Create payment record
+                DB::connection('orders_db')->table('payments')->insert([
+                    'order_id' => $orderId,
+                    'payment_method' => $request->payment_method,
+                    'amount' => $total,
+                    'currency' => 'TRY',
+                    'status' => 'completed',
+                    'transaction_id' => $paymentResult['transaction_id'] ?? $this->generateTransactionId(),
+                    'gateway_response' => json_encode($paymentResult['gateway_response'] ?? []),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                // Clear cart
+                session()->forget('cart');
+
+                DB::commit();
+
+                return redirect()->route('customer.dashboard')
+                    ->with('success', 'Siparişiniz başarıyla oluşturuldu! Sipariş numaranız: ' . $orderNumber);
+            } else {
+                // Payment failed
+                DB::connection('orders_db')->table('orders')
+                    ->where('id', $orderId)
+                    ->update([
+                        'status' => 'payment_failed',
+                        'payment_status' => 'failed',
+                        'updated_at' => now(),
+                    ]);
+
+                DB::rollBack();
+
+                return back()->with('error', 'Ödeme işlemi başarısız: ' . ($paymentResult['message'] ?? 'Bilinmeyen hata'));
+            }
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Checkout error: ' . $e->getMessage());
+            
+            return back()->with('error', 'Sipariş oluşturulurken hata oluştu: ' . $e->getMessage());
+        }
+    }
+    
     /**
      * Process payment
      */

@@ -1,5 +1,5 @@
 @extends('customer.layout')
-@section('title','QNB Trendyol')
+@section('title','Bankacılık Hizmetleri')
 @section('content')
 <div class="container-fluid">
   <div class="card border-0 shadow-sm"><div class="card-body p-4 text-center text-muted">

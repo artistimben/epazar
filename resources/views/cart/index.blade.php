@@ -1,626 +1,251 @@
 @extends('layouts.app')
 
-@section('title', 'Sepetim - Ticaret Marketplace')
-
-@section('styles')
-<style>
-:root {
-    --alibaba-orange: #FF6A00;
-    --alibaba-dark-orange: #E55A00;
-    --alibaba-blue: #1890FF;
-    --alibaba-dark-blue: #096DD9;
-    --alibaba-gray: #F5F5F5;
-    --alibaba-dark-gray: #262626;
-    --alibaba-text: #333333;
-    --alibaba-light-gray: #FAFAFA;
-    --alibaba-border: #E8E8E8;
-    
-    /* Yeni renk paleti */
-    --primary-purple: #8B5CF6;
-    --primary-orange: #F97316;
-    --primary-blue: #3B82F6;
-    --primary-green: #10B981;
-    --primary-pink: #EC4899;
-    --dark-bg: #1F2937;
-    --light-bg: #F9FAFB;
-    --border-color: #E5E7EB;
-    --text-primary: #111827;
-    --text-secondary: #6B7280;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: var(--alibaba-light-gray);
-    min-height: 100vh;
-    color: var(--alibaba-text);
-}
-
-/* Top Utility Bar */
-.top-utility-bar {
-    background-color: var(--dark-bg);
-    color: white;
-    padding: 8px 0;
-    font-size: 12px;
-}
-
-.top-utility-bar .container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.top-utility-bar .left-links a {
-    color: white;
-    text-decoration: none;
-    margin-right: 15px;
-    font-size: 11px;
-}
-
-.top-utility-bar .right-links a {
-    color: white;
-    text-decoration: none;
-    margin-left: 15px;
-    font-size: 11px;
-}
-
-.top-utility-bar .right-links a:hover {
-    color: var(--alibaba-orange);
-}
-
-/* Main Header */
-.main-header {
-    background-color: white;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    padding: 15px 0;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-}
-
-.main-header .container {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.logo-section {
-    display: flex;
-    align-items: center;
-}
-
-.logo-section .logo {
-    font-size: 24px;
-    font-weight: bold;
-    color: var(--alibaba-orange);
-    text-decoration: none;
-}
-
-.logo-section .logo:hover {
-    color: var(--alibaba-dark-orange);
-}
-
-.search-section {
-    flex: 1;
-    max-width: 500px;
-    margin: 0 30px;
-    position: relative;
-}
-
-.search-section .search-input {
-    width: 100%;
-    padding: 12px 45px 12px 15px;
-    border: 2px solid var(--alibaba-border);
-    border-radius: 25px;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.3s ease;
-}
-
-.search-section .search-input:focus {
-    border-color: var(--alibaba-orange);
-}
-
-.search-section .search-btn {
-    position: absolute;
-    right: 5px;
-    top: 50%;
-    transform: translateY(-50%);
-    background-color: var(--alibaba-orange);
-    color: white;
-    border: none;
-    border-radius: 20px;
-    padding: 8px 15px;
-    cursor: pointer;
-    font-size: 12px;
-    transition: background-color 0.3s ease;
-}
-
-.search-section .search-btn:hover {
-    background-color: var(--alibaba-dark-orange);
-}
-
-.user-actions {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.user-actions .action-btn {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-decoration: none;
-    color: var(--alibaba-text);
-    font-size: 11px;
-    transition: color 0.3s ease;
-    position: relative;
-}
-
-.user-actions .action-btn:hover {
-    color: var(--alibaba-orange);
-}
-
-.user-actions .action-btn i {
-    font-size: 20px;
-    margin-bottom: 2px;
-}
-
-.cart-count {
-    position: absolute;
-    top: -5px;
-    right: -5px;
-    background: var(--alibaba-orange);
-    color: white;
-    border-radius: 50%;
-    width: 18px;
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: bold;
-}
-
-/* Page Content */
-.page-content-wrapper {
-    background-color: white;
-    margin: 20px auto;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-    overflow: hidden;
-}
-
-.page-header {
-    background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%);
-    color: white;
-    padding: 40px 0;
-    text-align: center;
-}
-
-.page-header h1 {
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 10px;
-}
-
-.page-header .lead {
-    font-size: 1.1rem;
-    opacity: 0.9;
-}
-
-.page-body {
-    padding: 40px;
-}
-
-/* Breadcrumb */
-.breadcrumb {
-    background: none;
-    padding: 0;
-    margin-bottom: 30px;
-}
-
-.breadcrumb-item a {
-    color: var(--alibaba-orange);
-    text-decoration: none;
-}
-
-.breadcrumb-item a:hover {
-    text-decoration: underline;
-}
-
-.breadcrumb-item.active {
-    color: var(--text-secondary);
-}
-
-/* Cart Items */
-.cart-item {
-    display: flex;
-    align-items: center;
-    padding: 20px;
-    border: 1px solid var(--alibaba-border);
-    border-radius: 12px;
-    margin-bottom: 20px;
-    background: white;
-    transition: box-shadow 0.3s ease;
-}
-
-.cart-item:hover {
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-}
-
-.cart-item-image {
-    width: 120px;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 8px;
-    margin-right: 20px;
-}
-
-.cart-item-info {
-    flex: 1;
-}
-
-.cart-item-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 8px;
-}
-
-.cart-item-price {
-    font-size: 1.1rem;
-    color: var(--alibaba-orange);
-    font-weight: 600;
-    margin-bottom: 10px;
-}
-
-.cart-item-actions {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.quantity-controls {
-    display: flex;
-    align-items: center;
-    border: 1px solid var(--alibaba-border);
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.quantity-btn {
-    background: var(--alibaba-gray);
-    border: none;
-    padding: 8px 12px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-.quantity-btn:hover {
-    background: var(--alibaba-orange);
-    color: white;
-}
-
-.quantity-input {
-    border: none;
-    padding: 8px 12px;
-    text-align: center;
-    width: 60px;
-    font-weight: 600;
-}
-
-.remove-btn {
-    background: #dc3545;
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-.remove-btn:hover {
-    background: #c82333;
-}
-
-/* Cart Summary */
-.cart-summary {
-    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-    padding: 30px;
-    border-radius: 12px;
-    margin-top: 30px;
-}
-
-.summary-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 15px;
-    font-size: 1.1rem;
-}
-
-.summary-row.total {
-    font-size: 1.3rem;
-    font-weight: 700;
-    color: var(--alibaba-orange);
-    border-top: 2px solid var(--alibaba-orange);
-    padding-top: 15px;
-    margin-top: 20px;
-}
-
-.checkout-btn {
-    background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%);
-    color: white;
-    border: none;
-    padding: 15px 30px;
-    border-radius: 25px;
-    font-weight: 600;
-    font-size: 1.1rem;
-    width: 100%;
-    margin-top: 20px;
-    transition: all 0.3s ease;
-}
-
-.checkout-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(255, 107, 53, 0.3);
-}
-
-.empty-cart {
-    text-align: center;
-    padding: 60px 20px;
-}
-
-.empty-cart i {
-    font-size: 4rem;
-    color: var(--alibaba-border);
-    margin-bottom: 20px;
-}
-
-.empty-cart h3 {
-    color: var(--text-secondary);
-    margin-bottom: 15px;
-}
-
-.empty-cart p {
-    color: var(--text-secondary);
-    margin-bottom: 30px;
-}
-
-.shop-btn {
-    background: var(--alibaba-orange);
-    color: white;
-    border: none;
-    padding: 12px 30px;
-    border-radius: 25px;
-    font-weight: 600;
-    text-decoration: none;
-    display: inline-block;
-    transition: all 0.3s ease;
-}
-
-.shop-btn:hover {
-    background: var(--alibaba-dark-orange);
-    transform: translateY(-2px);
-    color: white;
-    text-decoration: none;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .main-header .container {
-        flex-direction: column;
-        gap: 15px;
-    }
-    
-    .search-section {
-        margin: 0;
-        max-width: 100%;
-    }
-    
-    .user-actions {
-        gap: 15px;
-    }
-    
-    .page-header h1 {
-        font-size: 2rem;
-    }
-    
-    .page-body {
-        padding: 20px;
-    }
-    
-    .cart-item {
-        flex-direction: column;
-        text-align: center;
-    }
-    
-    .cart-item-image {
-        margin-right: 0;
-        margin-bottom: 15px;
-    }
-    
-    .cart-item-actions {
-        justify-content: center;
-    }
-}
-
-@media (max-width: 576px) {
-    .top-utility-bar .container {
-        flex-direction: column;
-        gap: 8px;
-    }
-    
-    .user-actions .action-btn {
-        font-size: 10px;
-    }
-    
-    .user-actions .action-btn i {
-        font-size: 16px;
-    }
-    
-    .cart-item-image {
-        width: 100px;
-        height: 100px;
-    }
-}
-</style>
-@endsection
+@section('title', 'Sepetim')
+@section('description', 'Alışveriş sepetinizdeki ürünler')
 
 @section('content')
-<!-- Top Utility Bar -->
-<div class="top-utility-bar">
-    <div class="container">
-        <div class="left-links">
-            <a href="#">Teslimat Adresi</a>
-            <a href="#">İletişim</a>
-            <a href="#">Yardım</a>
-        </div>
-        <div class="right-links">
-            <a href="{{ route('home') }}">Ana Sayfa</a>
-            <a href="#">Hesabım</a>
-            <a href="#">Üye Ol</a>
-            <a href="#">Giriş Yap</a>
-            <a href="#">Satıcı Girişi</a>
-        </div>
-    </div>
-</div>
+<div class="container" style="margin-top: 30px; margin-bottom: 50px;">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" style="margin-bottom: 25px;">
+        <ol class="breadcrumb" style="background: white; padding: 15px 20px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06);">
+            <li class="breadcrumb-item"><a href="{{ route('home') }}" style="color: var(--theme-primary); text-decoration: none;">Ana Sayfa</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Sepetim</li>
+        </ol>
+    </nav>
 
-<!-- Main Header -->
-<header class="main-header">
-    <div class="container">
-        <div class="logo-section">
-            <a href="{{ route('home') }}" class="logo">Ticaret Marketplace</a>
-        </div>
-        
-        <div class="search-section">
-            <input type="text" class="search-input" placeholder="Ürün, kategori veya satıcı ara...">
-            <button class="search-btn">Ara</button>
-        </div>
-        
-        <div class="user-actions">
-            <a href="#" class="action-btn">
-                <i class="bi bi-person"></i>
-                <span>Hesabım</span>
-            </a>
-            <a href="#" class="action-btn">
-                <i class="bi bi-heart"></i>
-                <span>Favoriler</span>
-            </a>
-            <a href="{{ route('sepet.index') }}" class="action-btn">
-                <i class="bi bi-cart"></i>
-                <span>Sepetim</span>
-                <span class="cart-count" id="cartCount">{{ session('cart') ? array_sum(array_column(session('cart'), 'quantity')) : 0 }}</span>
-            </a>
-            <a href="#" class="action-btn">
-                <i class="bi bi-chat"></i>
-                <span>Mesajlar</span>
-            </a>
-        </div>
-    </div>
-</header>
-
-<!-- Page Content -->
-<div class="container">
-    <div class="page-content-wrapper">
-        <!-- Page Header -->
-        <div class="page-header">
-            <div class="container">
-                <h1>Sepetim</h1>
-                <p class="lead">Alışveriş sepetinizdeki ürünler</p>
+    <div class="row">
+        <!-- Sol Taraf - Sepet Ürünleri -->
+        <div class="col-lg-8">
+            <!-- Sepet Başlık -->
+            <div style="background: white; padding: 20px 25px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                <h2 style="font-size: 1.5rem; font-weight: 700; color: #2d3748; margin: 0; display: flex; align-items: center; gap: 10px;">
+                    <i class="bi bi-cart3" style="color: var(--theme-primary);"></i>
+                    Sepetim
+                    @if(count($cartItems) > 0)
+                        <span style="background: #f1f5f9; padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; color: #64748b; font-weight: 600;">
+                            {{ count($cartItems) }} Ürün
+                        </span>
+                    @endif
+                </h2>
             </div>
-        </div>
-        
-        <!-- Page Body -->
-        <div class="page-body">
-            <!-- Breadcrumb -->
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ route('home') }}">Ana Sayfa</a></li>
-                    <li class="breadcrumb-item active">Sepetim</li>
-                </ol>
-            </nav>
 
             @if(count($cartItems) > 0)
-                <!-- Cart Items -->
-                <div class="cart-items">
-                    @foreach($cartItems as $cartItem)
-                        <div class="cart-item" data-product-id="{{ $cartItem['product']->id }}">
-                            <img src="{{ $cartItem['product']->main_image ?? 'https://via.placeholder.com/120x120?text=Ürün+Resmi' }}" 
-                                 alt="{{ $cartItem['product']->name }}" class="cart-item-image">
-                            
-                            <div class="cart-item-info">
-                                <h3 class="cart-item-title">{{ $cartItem['product']->name }}</h3>
-                                <div class="cart-item-price">₺{{ number_format($cartItem['price'], 2) }}</div>
-                                
-                                <div class="cart-item-actions">
-                                    <div class="quantity-controls">
-                                        <button class="quantity-btn" onclick="updateQuantity({{ $cartItem['product']->id }}, {{ $cartItem['quantity'] - 1 }})">-</button>
-                                        <input type="number" class="quantity-input" value="{{ $cartItem['quantity'] }}" 
-                                               onchange="updateQuantity({{ $cartItem['product']->id }}, this.value)">
-                                        <button class="quantity-btn" onclick="updateQuantity({{ $cartItem['product']->id }}, {{ $cartItem['quantity'] + 1 }})">+</button>
-                                    </div>
-                                    
-                                    <button class="remove-btn" onclick="removeItem({{ $cartItem['product']->id }})">
-                                        <i class="bi bi-trash"></i> Kaldır
-                                    </button>
-                                </div>
-                            </div>
-                            
-                            <div class="cart-item-subtotal">
-                                <strong>₺{{ number_format($cartItem['subtotal'], 2) }}</strong>
+                <!-- Satıcı Bazlı Ürünler -->
+                @php
+                    $vendors = [];
+                    foreach($cartItems as $item) {
+                        $vendorId = $item['product']->vendor_id ?? 'default';
+                        if (!isset($vendors[$vendorId])) {
+                            $vendors[$vendorId] = [
+                                'items' => [],
+                                'total' => 0,
+                                'vendor_name' => $item['product']->vendor->name ?? 'Sistem Satıcısı'
+                            ];
+                        }
+                        $vendors[$vendorId]['items'][] = $item;
+                        $vendors[$vendorId]['total'] += $item['subtotal'];
+                    }
+                @endphp
+
+                @foreach($vendors as $vendorId => $vendorData)
+                    <div style="background: white; border-radius: 12px; margin-bottom: 20px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <!-- Satıcı Header -->
+                        <div style="background: #f8f9fa; padding: 12px 20px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <i class="bi bi-shop" style="color: var(--theme-primary);"></i>
+                                <span style="font-weight: 600; color: #2d3748;">Satıcı: {{ $vendorData['vendor_name'] }}</span>
+                                <span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">9.2</span>
                             </div>
                         </div>
-                    @endforeach
-                </div>
 
-                <!-- Cart Summary -->
-                <div class="cart-summary">
-                    <h3 class="mb-4">Sipariş Özeti</h3>
-                    
-                    <div class="summary-row">
-                        <span>Ara Toplam:</span>
-                        <span>₺{{ number_format($total, 2) }}</span>
+                        <!-- Satıcı Ürünleri -->
+                        @foreach($vendorData['items'] as $item)
+                            <div class="cart-item-row" style="padding: 20px; border-bottom: 1px solid #f1f5f9; display: flex; gap: 20px; align-items: center;" data-product-id="{{ $item['product']->id }}">
+                                <!-- Checkbox -->
+                                <input type="checkbox" checked style="width: 18px; height: 18px; cursor: pointer;">
+
+                                <!-- Ürün Resmi -->
+                                <div style="width: 100px; height: 100px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: #f8f9fa;">
+                                    @php
+                                        $imageSrc = $item['product']->main_image;
+                                        if ($imageSrc && !str_starts_with($imageSrc, 'http')) {
+                                            if (str_starts_with($imageSrc, 'products/')) {
+                                                $imageSrc = 'storage/' . $imageSrc;
+                                            }
+                                        }
+                                    @endphp
+                                    <img src="{{ $imageSrc ? asset($imageSrc) : 'https://via.placeholder.com/100' }}" 
+                                         alt="{{ $item['product']->name }}" 
+                                         style="width: 100%; height: 100%; object-fit: contain;">
+                                </div>
+
+                                <!-- Ürün Bilgileri -->
+                                <div style="flex: 1;">
+                                    <h3 style="font-size: 0.95rem; font-weight: 600; color: #2d3748; margin-bottom: 8px; line-height: 1.4;">
+                                        {{ $item['product']->name }}
+                                    </h3>
+                                    
+                                    @if($item['product']->vendor_id && $item['product']->vendor)
+                                        <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 8px;">
+                                            Satıcı: {{ $item['product']->vendor->name }}
+                                        </div>
+                                    @endif
+
+                                    <!-- Miktar Kontrolü -->
+                                    <div style="display: flex; align-items: center; gap: 15px; margin-top: 12px;">
+                                        <div style="display: flex; align-items: center; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden;">
+                                            <button onclick="updateQuantity({{ $item['product']->id }}, {{ $item['quantity'] - 1 }})" style="background: #f8f9fa; border: none; padding: 6px 12px; cursor: pointer; color: #64748b; font-weight: 600;">−</button>
+                                            <input type="number" value="{{ $item['quantity'] }}" onchange="updateQuantity({{ $item['product']->id }}, this.value)" style="border: none; width: 50px; text-align: center; font-weight: 600; background: white;">
+                                            <button onclick="updateQuantity({{ $item['product']->id }}, {{ $item['quantity'] + 1 }})" style="background: #f8f9fa; border: none; padding: 6px 12px; cursor: pointer; color: #64748b; font-weight: 600;">+</button>
+                                        </div>
+
+                                        <button onclick="removeItem({{ $item['product']->id }})" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 5px;">
+                                            <i class="bi bi-trash"></i> Sil
+                                        </button>
+
+                                        <button style="background: none; border: none; color: #64748b; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 5px;">
+                                            <i class="bi bi-heart"></i> Favorilere Ekle
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Fiyat -->
+                                <div style="text-align: right; flex-shrink: 0;">
+                                    <div style="font-size: 1.25rem; font-weight: 700; color: var(--theme-primary); margin-bottom: 5px;">
+                                        {{ number_format($item['subtotal'], 2) }} ₺
+                                    </div>
+                                    @if($item['quantity'] > 1)
+                                        <div style="font-size: 0.8rem; color: #94a3b8;">
+                                            {{ number_format($item['price'], 2) }} ₺ x {{ $item['quantity'] }}
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
-                    
-                    <div class="summary-row">
-                        <span>Kargo:</span>
-                        <span>Ücretsiz</span>
-                    </div>
-                    
-                    <div class="summary-row">
-                        <span>KDV:</span>
-                        <span>₺{{ number_format($total * 0.18, 2) }}</span>
-                    </div>
-                    
-                    <div class="summary-row total">
-                        <span>Toplam:</span>
-                        <span>₺{{ number_format($total * 1.18, 2) }}</span>
-                    </div>
-                    
-                    <button class="checkout-btn">
-                        <i class="bi bi-credit-card me-2"></i>Ödemeye Geç
-                    </button>
-                </div>
+                @endforeach
+
             @else
-                <!-- Empty Cart -->
-                <div class="empty-cart">
-                    <i class="bi bi-cart-x"></i>
-                    <h3>Sepetiniz Boş</h3>
-                    <p>Alışverişe başlamak için ürünlere göz atın</p>
-                    <a href="{{ route('home') }}" class="shop-btn">
-                        <i class="bi bi-shop me-2"></i>Alışverişe Başla
+                <!-- Boş Sepet -->
+                <div style="background: white; padding: 80px 40px; border-radius: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <div style="font-size: 5rem; color: #e2e8f0; margin-bottom: 20px;">
+                        <i class="bi bi-cart-x"></i>
+                    </div>
+                    <h3 style="font-size: 1.5rem; font-weight: 700; color: #2d3748; margin-bottom: 15px;">Sepetiniz Boş</h3>
+                    <p style="color: #64748b; margin-bottom: 30px;">Alışverişe başlamak için ürünlere göz atın</p>
+                    <a href="{{ route('home') }}" style="background: var(--theme-primary); color: white; padding: 12px 40px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block;">
+                        <i class="bi bi-shop"></i> Alışverişe Başla
                     </a>
                 </div>
             @endif
         </div>
+
+        <!-- Sağ Taraf - Sepet Özeti -->
+        @if(count($cartItems) > 0)
+        <div class="col-lg-4">
+            <div style="position: sticky; top: 100px;">
+                <!-- Sipariş Özeti -->
+                <div style="background: white; border-radius: 12px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h3 style="font-size: 1.2rem; font-weight: 700; color: #2d3748; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #f1f5f9;">
+                        Sipariş Özeti
+                    </h3>
+
+                    @php
+                        // KDV hesaplaması (%20 standart)
+                        $vatRate = 20; // %20 KDV
+                        $totalExcludingVat = $total / (1 + ($vatRate / 100));
+                        $vatAmount = $total - $totalExcludingVat;
+                    @endphp
+
+                    <div style="margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; color: #64748b;">
+                            <span>Ürünlerin Toplamı (KDV Hariç):</span>
+                            <span style="font-weight: 600; color: #2d3748;">{{ number_format($totalExcludingVat, 2) }} ₺</span>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px; color: #64748b;">
+                            <span>KDV (%{{ $vatRate }}):</span>
+                            <span style="font-weight: 600; color: #64748b;">{{ number_format($vatAmount, 2) }} ₺</span>
+                        </div>
+
+                        <div style="border-top: 1px solid #e2e8f0; margin-top: 12px; padding-top: 12px;"></div>
+                    </div>
+
+                    <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 1.3rem; font-weight: 700; color: #78350f;">Ödenecek Tutar</span>
+                            <div style="text-align: right;">
+                                <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b;">{{ number_format($total, 2) }} ₺</div>
+                                <div style="font-size: 0.75rem; color: #92400e;">KDV Dahil</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="window.location.href='/odeme'" style="width: 100%; background: var(--theme-primary); color: white; border: none; padding: 15px; border-radius: 8px; font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3); margin-bottom: 12px;">
+                        <i class="bi bi-credit-card"></i> Sepeti Onayla
+                    </button>
+
+                    <div style="font-size: 0.75rem; color: #94a3b8; text-align: center;">
+                        <i class="bi bi-shield-check"></i> Güvenli ödeme
+                    </div>
+                </div>
+
+                <!-- Sepetinize Özel -->
+                <div style="background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                    <h4 style="font-size: 1rem; font-weight: 700; color: #2d3748; margin-bottom: 15px;">
+                        <i class="bi bi-stars" style="color: #f59e0b;"></i> Sepetinize Özel Öneriler
+                    </h4>
+                    
+                    <div style="padding: 12px; background: #f8f9fa; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: all 0.3s;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8f9fa'">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <img src="https://via.placeholder.com/50" style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 0.85rem; font-weight: 600; color: #2d3748; margin-bottom: 4px;">Nexans CAT6 Kablo</div>
+                                <div style="font-size: 0.9rem; font-weight: 700; color: var(--theme-primary);">555,90 ₺</div>
+                            </div>
+                            <button style="background: none; border: 1px solid var(--theme-primary); color: var(--theme-primary); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="bi bi-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
+
+<style>
+    .cart-item-row:last-child {
+        border-bottom: none !important;
+    }
+
+    .cart-item-row:hover {
+        background: #f8f9fa;
+    }
+
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "›";
+        color: #cbd5e1;
+        font-size: 1.2rem;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+
+    @media (max-width: 991px) {
+        .col-lg-4 > div {
+            position: static !important;
+        }
+    }
+</style>
 
 <script>
 function updateQuantity(productId, quantity) {

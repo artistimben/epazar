@@ -15,15 +15,18 @@ class CartController extends Controller
         $total = 0;
 
         foreach ($cart as $productId => $item) {
-            $product = Product::find($productId);
+            $product = Product::with('vendor')->find($productId);
             if ($product) {
+                // Fiyatı TL olarak al
+                $priceInTry = $product->getPriceInTry();
+                
                 $cartItems[] = [
                     'product' => $product,
                     'quantity' => $item['quantity'],
-                    'price' => $product->price ?? 0,
-                    'subtotal' => ($product->price ?? 0) * $item['quantity']
+                    'price' => $priceInTry,
+                    'subtotal' => $priceInTry * $item['quantity']
                 ];
-                $total += ($product->price ?? 0) * $item['quantity'];
+                $total += $priceInTry * $item['quantity'];
             }
         }
 
@@ -39,6 +42,11 @@ class CartController extends Controller
         
         if (!$product) {
             return response()->json(['success' => false, 'message' => 'Ürün bulunamadı']);
+        }
+        
+        // Onaylanmamış ürünler sepete eklenemez
+        if (!$product->admin_approved || $product->admin_rejected) {
+            return response()->json(['success' => false, 'message' => 'Bu ürün şu anda satışa sunulmamaktadır.']);
         }
 
         $cart = session()->get('cart', []);

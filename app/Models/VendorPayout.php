@@ -10,6 +10,8 @@ class VendorPayout extends Model
 {
     use HasFactory;
 
+    protected $connection = 'analytics_db';
+
     protected $fillable = [
         'vendor_id',
         'amount',

@@ -10,6 +10,8 @@ class StockAlert extends Model
 {
     use HasFactory;
 
+    protected $connection = 'products_db';
+
     protected $fillable = [
         'vendor_id',
         'product_id',

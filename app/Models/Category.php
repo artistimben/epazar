@@ -12,6 +12,8 @@ class Category extends Model
 {
     use HasFactory;
     
+    protected $connection = 'catalog_db';
+    
     protected $fillable = [
         'name', 'slug', 'description', 'image', 'icon', 'parent_id', 'sort_order',
         'is_active', 'is_featured', 'meta_title', 'meta_description', 'seo_data'
@@ -93,7 +95,8 @@ class Category extends Model
         if ($this->image) {
             return asset('storage/categories/' . $this->image);
         }
-        return asset('images/no-category.png');
+        // Icon-based fallback instead of image file
+        return null;
     }
     
     public function getIconUrlAttribute()

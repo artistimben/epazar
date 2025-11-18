@@ -16,14 +16,34 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Eğer giriş yapılmamışsa admin login'e yönlendir
-        if (!Auth::check()) {
+        // Admin session kontrolü (session-based auth kullanıyoruz)
+        $hasAdminSession = session()->has('admin_user');
+        
+        // Eğer admin session yoksa
+        if (!$hasAdminSession) {
+            // AJAX isteği ise JSON döndür
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Oturum süreniz dolmuş. Lütfen tekrar giriş yapınız.',
+                    'redirect' => route('admin.login')
+                ], 401);
+            }
+            
+            // Normal istek ise redirect et
             return redirect()->route('admin.login')
                 ->with('error', 'Lütfen giriş yapınız.');
         }
 
-        // Eğer kullanıcı admin değilse, hata sayfası göster (logout yapma)
-        if (Auth::user()->role !== 'admin') {
+        // Auth::check() ile de kontrol et (ek güvenlik)
+        if (Auth::check() && Auth::user()->role !== 'admin') {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Bu işlem için admin yetkisi gerekiyor.'
+                ], 403);
+            }
+            
             return response()->view('errors.403', [], 403);
         }
 

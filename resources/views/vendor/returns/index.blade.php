@@ -7,8 +7,8 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>İade Talepleri</h2>
         <div>
-            <a href="{{ route('vendor.cancellations.index') }}" class="btn btn-outline-primary">
-                <i class="fas fa-ban"></i> İptal Talepleri
+            <a href="{{ route('vendor.cancellations.index') }}" class="btn btn-outline-brand">
+                <i class="bi bi-x-circle"></i> İptal Talepleri
             </a>
         </div>
     </div>
@@ -19,7 +19,7 @@
             <div class="card bg-warning text-white">
                 <div class="card-body">
                     <h6>Bekleyen İadeler</h6>
-                    <h3 class="mb-0">{{ $pendingCount }}</h3>
+                    <h3 class="mb-0">{{ $stats['pending'] ?? 0 }}</h3>
                 </div>
             </div>
         </div>
@@ -27,15 +27,15 @@
             <div class="card bg-success text-white">
                 <div class="card-body">
                     <h6>Onaylanan İadeler</h6>
-                    <h3 class="mb-0">{{ $approvedCount }}</h3>
+                    <h3 class="mb-0">{{ $stats['approved'] ?? 0 }}</h3>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="card bg-danger text-white">
                 <div class="card-body">
-                    <h6>Reddedilen İadeler</h6>
-                    <h3 class="mb-0">{{ $rejectedCount }}</h3>
+                    <h6>Toplam İadeler</h6>
+                    <h3 class="mb-0">{{ $stats['total'] ?? 0 }}</h3>
                 </div>
             </div>
         </div>
@@ -94,20 +94,14 @@
                     <tbody>
                         @forelse($returns as $return)
                         <tr>
-                            <td><strong>{{ $return->return_number }}</strong></td>
-                            <td>#{{ $return->order_id }}</td>
-                            <td>{{ $return->customer->name }}</td>
+                            <td><strong>{{ $return->return_number ?? '-' }}</strong></td>
+                            <td>#{{ $return->order_number ?? '-' }}</td>
+                            <td>-</td>
                             <td>
-                                @if($return->type == 'full_return')
-                                    <span class="badge bg-info">Tam İade</span>
-                                @elseif($return->type == 'partial_return')
-                                    <span class="badge bg-warning">Kısmi İade</span>
-                                @else
-                                    <span class="badge bg-secondary">Değişim</span>
-                                @endif
+                                <span class="badge bg-info">İade</span>
                             </td>
-                            <td>{{ $return->reason_label }}</td>
-                            <td>{{ number_format($return->refund_amount, 2) }} ₺</td>
+                            <td>{{ $return->reason ?? '-' }}</td>
+                            <td>₺{{ number_format($return->vendor_refund_amount ?? 0, 2) }}</td>
                             <td>
                                 @if($return->status == 'pending')
                                     <span class="badge bg-warning">Beklemede</span>
@@ -121,10 +115,10 @@
                                     <span class="badge bg-success">Tamamlandı</span>
                                 @endif
                             </td>
-                            <td>{{ $return->created_at->format('d.m.Y') }}</td>
+                            <td>{{ \Carbon\Carbon::parse($return->created_at)->format('d.m.Y') }}</td>
                             <td>
-                                <a href="{{ route('vendor.returns.show', $return->id) }}" class="btn btn-sm btn-primary">
-                                    <i class="fas fa-eye"></i> Detay
+                                <a href="{{ route('vendor.returns.show', $return->return_id) }}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-eye"></i> Detay
                                 </a>
                             </td>
                         </tr>

@@ -10,7 +10,7 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="card-title mb-0">Depolar</h5>
-                <a href="{{ route('admin.warehouses.create') }}" class="btn btn-trendyol">
+                <a href="{{ route('admin.warehouses.create') }}" class="btn btn-brand">
                     <i class="bi bi-plus-circle me-2"></i>Yeni Depo
                 </a>
             </div>
@@ -100,7 +100,7 @@
                         <i class="bi bi-building display-1 text-muted"></i>
                         <h5 class="mt-3">Henüz depo bulunmuyor</h5>
                         <p class="text-muted">İlk deponuzu oluşturmak için yukarıdaki butona tıklayın.</p>
-                        <a href="{{ route('admin.warehouses.create') }}" class="btn btn-trendyol">
+                        <a href="{{ route('admin.warehouses.create') }}" class="btn btn-brand">
                             <i class="bi bi-plus-circle me-2"></i>Depo Oluştur
                         </a>
                     </div>

@@ -5,12 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') - Satıcı Paneli</title>
+    
+    <!-- Merkezi Tema Sistemi -->
+    @include('partials.theme-variables')
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         :root {
-            --vendor-primary: #f97316;
-            --vendor-dark: #ea580c;
+            --vendor-primary: var(--theme-primary);
+            --vendor-dark: var(--theme-primary);
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -102,69 +106,67 @@
                             <i class="bi bi-boxes me-2"></i>Stok Yönetimi
                         </a>
                         
-                        <!-- Finans ve Ödeme -->
-                        <a class="nav-link {{ request()->routeIs('vendor.finance*') ? 'active' : '' }}" href="{{ route('vendor.finance.index') }}">
+                        {{-- Finans ve Ödeme --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.finance*') ? 'active' : '' }}" href="{{ route('vendor.finance.index') }}">
                             <i class="bi bi-credit-card me-2"></i>Finans & Ödeme
-                        </a>
+                        </a> --}}
                         
-                        <!-- İade/İptal -->
-                        <a class="nav-link {{ request()->routeIs('vendor.returns*') || request()->routeIs('vendor.cancellations*') ? 'active' : '' }}" href="{{ route('vendor.returns.index') }}">
+                        {{-- İade/İptal --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.returns*') || request()->routeIs('vendor.cancellations*') ? 'active' : '' }}" href="{{ route('vendor.returns.index') }}">
                             <i class="bi bi-arrow-return-left me-2"></i>İade/İptal
-                        </a>
+                        </a> --}}
                         
-                        <!-- Mesajlaşma -->
-                        <a class="nav-link {{ request()->routeIs('vendor.messages*') ? 'active' : '' }}" href="{{ route('vendor.messages.index') }}">
+                        {{-- Mesajlaşma --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.messages*') ? 'active' : '' }}" href="{{ route('vendor.messages.index') }}">
                             <i class="bi bi-chat-dots me-2"></i>Mesajlaşma
-                        </a>
+                        </a> --}}
                         
-                        <!-- Bildirimler -->
-                        <a class="nav-link {{ request()->routeIs('vendor.notifications*') ? 'active' : '' }}" href="{{ route('vendor.notifications.index') }}">
+                        {{-- Bildirimler --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.notifications*') ? 'active' : '' }}" href="{{ route('vendor.notifications.index') }}">
                             <i class="bi bi-bell me-2"></i>Bildirimler
-                        </a>
+                        </a> --}}
                         
-                        <!-- Raporlar -->
-                        <a class="nav-link {{ request()->routeIs('vendor.reports*') ? 'active' : '' }}" href="{{ route('vendor.reports.index') }}">
+                        {{-- Raporlar --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.reports*') ? 'active' : '' }}" href="{{ route('vendor.reports.index') }}">
                             <i class="bi bi-graph-up me-2"></i>Raporlar
-                        </a>
+                        </a> --}}
                         
-                        <!-- Kargo -->
-                        <a class="nav-link {{ request()->routeIs('vendor.shipments*') ? 'active' : '' }}" href="{{ route('vendor.shipments.index') }}">
+                        {{-- Kargo --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.shipments*') ? 'active' : '' }}" href="{{ route('vendor.shipments.index') }}">
                             <i class="bi bi-truck me-2"></i>Kargo
-                        </a>
+                        </a> --}}
                         
-                        <!-- Kampanyalar -->
-                        <a class="nav-link {{ request()->routeIs('vendor.promotions*') ? 'active' : '' }}" href="{{ route('vendor.promotions.index') }}">
+                        {{-- Kampanyalar --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.promotions*') ? 'active' : '' }}" href="{{ route('vendor.promotions.index') }}">
                             <i class="bi bi-tags me-2"></i>Kampanyalar
-                        </a>
+                        </a> --}}
                         
-                        <!-- Yorumlar -->
-                        <a class="nav-link {{ request()->routeIs('vendor.reviews*') ? 'active' : '' }}" href="{{ route('vendor.reviews.index') }}">
+                        {{-- Yorumlar --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.reviews*') ? 'active' : '' }}" href="{{ route('vendor.reviews.index') }}">
                             <i class="bi bi-star me-2"></i>Yorumlar
-                        </a>
+                        </a> --}}
                         
-                        <!-- Stok Uyarıları -->
-                        <a class="nav-link {{ request()->routeIs('vendor.stock-alerts*') ? 'active' : '' }}" href="{{ route('vendor.stock-alerts.index') }}">
+                        {{-- Stok Uyarıları --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.stock-alerts*') ? 'active' : '' }}" href="{{ route('vendor.stock-alerts.index') }}">
                             <i class="bi bi-exclamation-triangle me-2"></i>Stok Uyarıları
-                        </a>
+                        </a> --}}
                         
                         <hr class="my-2">
                         
-                        <!-- XML Import -->
-                        <a class="nav-link {{ request()->routeIs('vendor.xml-import*') ? 'active' : '' }}" href="{{ route('vendor.xml-import.index') }}">
-                            <i class="bi bi-file-earmark-xml me-2"></i>XML İçe Aktarma
+                        <!-- XML Import (Vendor Only) -->
+                        <a class="nav-link {{ request()->routeIs('vendor.xml-import*') ? 'active' : '' }}" href="{{ route('vendor.xml-import.index') }}" target="_self">
+                            <i class="bi bi-file-earmark-xml me-2"></i>Gelişmiş XML Entegrasyonu
                         </a>
                         
-                        <!-- Auto Import -->
-                        <a class="nav-link {{ request()->routeIs('vendor.auto-import*') ? 'active' : '' }}" href="{{ route('vendor.auto-import.index') }}">
+                        {{-- Auto Import --}}
+                        {{-- <a class="nav-link {{ request()->routeIs('vendor.auto-import*') ? 'active' : '' }}" href="{{ route('vendor.auto-import.index') }}">
                             <i class="bi bi-arrow-clockwise me-2"></i>Otomatik Import
-                        </a>
+                        </a> --}}
                         
-                        <!-- API Key -->
-                        <a class="nav-link {{ request()->routeIs('vendor.api-key*') ? 'active' : '' }}" href="{{ route('vendor.api-key') }}">
+                        <a class="nav-link {{ request()->routeIs('vendor.api-key*') ? 'active' : '' }}" href="{{ route('vendor.api-key') }}" target="_self">
                             <i class="bi bi-key me-2"></i>API Anahtarı
                         </a>
                         
-                        <!-- Ayarlar -->
                         <a class="nav-link {{ request()->routeIs('vendor.settings*') ? 'active' : '' }}" href="{{ route('vendor.settings.localization') }}">
                             <i class="bi bi-gear me-2"></i>Ayarlar
                         </a>

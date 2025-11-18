@@ -1,322 +1,347 @@
 @extends('layouts.app')
 
-@section('title', 'Kategoriler - Ticaret Marketplace')
-
-@section('description', 'Tüm kategorileri keşfedin. Binlerce ürün kategorisi ile ihtiyacınız olan her şeyi bulun.')
-
-@section('styles')
-    <style>
-        :root {
-            --alibaba-orange: #FF6A00;
-            --alibaba-dark-orange: #E55A00;
-            --alibaba-blue: #1890FF;
-            --alibaba-dark-blue: #096DD9;
-            --alibaba-gray: #F5F5F5;
-            --alibaba-dark-gray: #262626;
-            --alibaba-text: #333333;
-            --alibaba-light-gray: #FAFAFA;
-            --alibaba-border: #E8E8E8;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--alibaba-light-gray);
-            color: var(--alibaba-text);
-        }
-        
-        .navbar {
-            background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%) !important;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            border: none;
-        }
-        
-        .navbar-brand {
-            font-weight: 700;
-            font-size: 1.5rem;
-        }
-        
-        .breadcrumb-section {
-            background: white;
-            border-bottom: 1px solid var(--alibaba-border);
-        }
-        
-        .breadcrumb {
-            margin-bottom: 0;
-        }
-        
-        .breadcrumb-item a {
-            color: var(--alibaba-orange);
-            text-decoration: none;
-        }
-        
-        .breadcrumb-item a:hover {
-            text-decoration: underline;
-        }
-        
-        .breadcrumb-item.active {
-            color: var(--alibaba-text);
-        }
-        
-        .categories-section {
-            background: white;
-            padding: 3rem 0;
-        }
-        
-        .section-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--alibaba-text);
-            margin-bottom: 3rem;
-            text-align: center;
-            position: relative;
-        }
-        
-        .section-title::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%);
-            border-radius: 2px;
-        }
-        
-        .category-card {
-            background: white;
-            border: 1px solid var(--alibaba-border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .category-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-            border-color: var(--alibaba-orange);
-        }
-        
-        .category-icon {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1rem;
-            font-size: 1.5rem;
-            color: white;
-        }
-        
-        .category-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--alibaba-text);
-            margin-bottom: 0.75rem;
-            text-align: center;
-        }
-        
-        .category-description {
-            color: #666;
-            text-align: center;
-            margin-bottom: 1rem;
-            line-height: 1.4;
-            font-size: 0.9rem;
-        }
-        
-        .category-stats {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-            padding: 0.75rem;
-            background: var(--alibaba-gray);
-            border-radius: 8px;
-        }
-        
-        .stat-item {
-            text-align: center;
-        }
-        
-        .stat-number {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--alibaba-orange);
-        }
-        
-        .stat-label {
-            font-size: 0.875rem;
-            color: #666;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%);
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            padding: 0.5rem 1rem;
-            transition: all 0.3s ease;
-            width: 100%;
-            font-size: 0.9rem;
-        }
-        
-        .btn-primary:hover {
-            background: linear-gradient(135deg, var(--alibaba-dark-orange) 0%, #CC4A00 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(255, 106, 0, 0.3);
-        }
-        
-        .subcategories {
-            margin-top: 1rem;
-        }
-        
-        .subcategory-item {
-            display: inline-block;
-            background: var(--alibaba-gray);
-            color: var(--alibaba-text);
-            padding: 0.5rem 1rem;
-            margin: 0.25rem;
-            border-radius: 20px;
-            text-decoration: none;
-            font-size: 0.875rem;
-            transition: all 0.3s ease;
-        }
-        
-        .subcategory-item:hover {
-            background: var(--alibaba-orange);
-            color: white;
-            transform: translateY(-2px);
-        }
-        
-        .footer {
-            background: var(--alibaba-dark-gray);
-            color: white;
-            padding: 3rem 0 2rem;
-        }
-        
-        .footer h5 {
-            color: var(--alibaba-orange);
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-        
-        .container {
-            max-width: 1200px;
-        }
-        
-        @media (max-width: 768px) {
-            .section-title {
-                font-size: 2rem;
-            }
-            
-            .category-card {
-                padding: 1.5rem;
-            }
-            
-            .category-icon {
-                width: 60px;
-                height: 60px;
-                font-size: 1.5rem;
-            }
-        }
-    </style>
-@endsection
+@section('title', 'Tüm Ürünler')
 
 @section('content')
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="/">
-                <i class="bi bi-shop me-2"></i>Ticaret Marketplace
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">Ana Sayfa</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/categories">Kategoriler</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/catalog">Ürünler</a>
-                    </li>
-                </ul>
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/login">Giriş Yap</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/register">Kayıt Ol</a>
-                    </li>
-                </ul>
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Sol Panel - Filtreler -->
+        <div class="col-lg-3 col-md-4">
+            <div class="card sticky-top" style="top: 80px;">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-funnel"></i> Filtreler</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" id="filterForm">
+                        <!-- Arama -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Ara</label>
+                            <input type="text" class="form-control" name="search" 
+                                value="{{ request('search') }}" 
+                                placeholder="Ürün ara...">
+                        </div>
+
+                        <!-- Kategoriler -->
+                        @if($categories && count($categories) > 0)
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Kategoriler</label>
+                            <select class="form-select form-select-sm" name="category" id="categorySelect">
+                                <option value="">Tüm Kategoriler</option>
+                                @foreach($categories as $category)
+                                    @php
+                                        $catProductCount = \DB::connection('products_db')->table('products')
+                                            ->where('category_id', $category->id)
+                                            ->where('is_active', 1)
+                                            ->where('admin_approved', 1)
+                                            ->where('admin_rejected', 0)
+                                            ->count();
+                                        
+                                        // Alt kategorileri getir
+                                        $subCategories = \DB::connection('products_db')->table('categories')
+                                            ->where('parent_id', $category->id)
+                                            ->where('is_active', 1)
+                                            ->orderBy('name')
+                                            ->get();
+                                    @endphp
+                                    
+                                    <option value="{{ $category->id }}" {{ request('category') == $category->id ? 'selected' : '' }}>
+                                        {{ $category->name }} ({{ $catProductCount }})
+                                    </option>
+                                    
+                                    @foreach($subCategories as $sub)
+                                        @php
+                                            $subProductCount = \DB::connection('products_db')->table('products')
+                                                ->where('category_id', $sub->id)
+                                                ->where('is_active', 1)
+                                                ->where('admin_approved', 1)
+                                                ->where('admin_rejected', 0)
+                                                ->count();
+                                        @endphp
+                                        <option value="{{ $sub->id }}" {{ request('category') == $sub->id ? 'selected' : '' }}>
+                                            &nbsp;&nbsp;└─ {{ $sub->name }} ({{ $subProductCount }})
+                                        </option>
+                                    @endforeach
+                                @endforeach
+                            </select>
+                        </div>
+                        <hr>
+                        @endif
+
+                        <!-- Fiyat Aralığı -->
+                        @if($priceRange && $priceRange->min_price !== null)
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Fiyat Aralığı</label>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="number" class="form-control form-control-sm" 
+                                        name="price_min" 
+                                        placeholder="Min" 
+                                        value="{{ request('price_min') }}"
+                                        min="{{ floor($priceRange->min_price) }}"
+                                        max="{{ ceil($priceRange->max_price) }}">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control form-control-sm" 
+                                        name="price_max" 
+                                        placeholder="Max" 
+                                        value="{{ request('price_max') }}"
+                                        min="{{ floor($priceRange->min_price) }}"
+                                        max="{{ ceil($priceRange->max_price) }}">
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                {{ number_format($priceRange->min_price, 2) }} ₺ - 
+                                {{ number_format($priceRange->max_price, 2) }} ₺
+                            </small>
+                        </div>
+                        <hr>
+                        @endif
+
+                        <!-- Markalar -->
+                        @if($brands && count($brands) > 0)
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Marka</label>
+                            <select class="form-select form-select-sm" name="brand">
+                                <option value="">Tüm Markalar</option>
+                                @foreach($brands->take(20) as $brand)
+                                <option value="{{ $brand->business_name }}" 
+                                    {{ request('brand') == $brand->business_name ? 'selected' : '' }}>
+                                    {{ $brand->business_name }} ({{ $brand->product_count }})
+                                </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <hr>
+                        @endif
+
+                        <!-- Stok Durumu -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="in_stock" value="1" 
+                                    id="inStockCheck" {{ request('in_stock') ? 'checked' : '' }}>
+                                <label class="form-check-label" for="inStockCheck">
+                                    Sadece Stokta Olanlar
+                                </label>
+                            </div>
+                        </div>
+                        <hr>
+
+                        <!-- Ürün Özellikleri -->
+                        @if($filterAttributes && count($filterAttributes) > 0)
+                        @foreach($filterAttributes as $attrName => $attrValues)
+                            @if(count($attrValues) > 1 && count($attrValues) < 30)
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">{{ $attrName }}</label>
+                                <select class="form-select form-select-sm" name="attr_{{ str_replace(' ', '_', $attrName) }}">
+                                    <option value="">Tümü</option>
+                                    @foreach($attrValues as $value)
+                                    <option value="{{ $value }}" 
+                                        {{ request('attr_' . str_replace(' ', '_', $attrName)) == $value ? 'selected' : '' }}>
+                                        {{ $value }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            @endif
+                        @endforeach
+                        @endif
+
+                        <!-- Butonlar -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-search"></i> Filtrele
+                            </button>
+                            <a href="{{ route('categories.index') }}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-x-circle"></i> Temizle
+                            </a>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-    </nav>
 
-    <!-- Breadcrumb -->
-    <section class="breadcrumb-section py-3">
-        <div class="container">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
-                    <li class="breadcrumb-item active">Kategoriler</li>
-                </ol>
-            </nav>
-        </div>
-    </section>
+        <!-- Sağ Panel - Ürünler -->
+        <div class="col-lg-9 col-md-8">
+            <!-- Başlık -->
+            <div class="mb-4">
+                <h1 class="h2"><i class="bi bi-grid-3x3-gap"></i> Tüm Ürünler</h1>
+                <p class="text-muted">
+                    <strong>{{ $products->total() }}</strong> ürün bulundu
+                </p>
+            </div>
 
-    <!-- Categories Section -->
-    <section class="categories-section">
-        <div class="container">
-            <h1 class="section-title">Tüm Kategoriler</h1>
-
-            <div class="row">
-                @foreach($categories as $category)
-                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
-                    <div class="category-card">
-                        <div class="category-icon">
-                            <i class="{{ $category->icon ?? 'bi-tags' }}"></i>
+            <!-- Sıralama -->
+            <div class="card mb-3">
+                <div class="card-body py-2">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <small class="text-muted">
+                                Sayfa {{ $products->currentPage() }} / {{ $products->lastPage() }}
+                            </small>
                         </div>
-                        <h3 class="category-title">{{ $category->name }}</h3>
-                        <p class="category-description">{{ $category->description }}</p>
-
-                        <div class="category-stats">
-                            <div class="stat-item">
-                                <div class="stat-number">{{ $category->products_count }}</div>
-                                <div class="stat-label">Toplam Ürün</div>
-                                <div class="text-muted small">Aktif: {{ $category->active_products_count }}</div>
-                            </div>
-                            <div class="stat-item">
-                                <div class="stat-number">{{ $category->subcategories_count }}</div>
-                                <div class="stat-label">Alt Kategori</div>
-                            </div>
+                        <div class="col-md-6">
+                            <form method="GET" class="d-flex justify-content-end align-items-center gap-2">
+                                @foreach(request()->except(['sort', 'order']) as $key => $value)
+                                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                @endforeach
+                                
+                                <label class="mb-0 me-2"><small>Sırala:</small></label>
+                                <select name="sort" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                                    <option value="created_at" {{ request('sort') == 'created_at' ? 'selected' : '' }}>En Yeni</option>
+                                    <option value="price" {{ request('sort') == 'price' ? 'selected' : '' }}>Fiyat</option>
+                                    <option value="name" {{ request('sort') == 'name' ? 'selected' : '' }}>İsim</option>
+                                </select>
+                                
+                                <select name="order" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                                    <option value="asc" {{ request('order') == 'asc' ? 'selected' : '' }}>Artan</option>
+                                    <option value="desc" {{ request('order') == 'desc' ? 'selected' : '' }}>Azalan</option>
+                                </select>
+                            </form>
                         </div>
+                    </div>
+                </div>
+            </div>
 
-                        <a href="/category/{{ $category->slug }}" class="btn btn-primary">
-                            <i class="bi bi-arrow-right me-2"></i>Kategoriye Git
+            <!-- Ürün Grid -->
+            @if($products->count() > 0)
+            <div class="row g-3">
+                @foreach($products as $product)
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="card h-100 product-card">
+                        @php
+                            // Vendor slug oluştur - 'satici' kullanma, vendor ID kullan
+                            if ($product->vendor && $product->vendor->business_name) {
+                                $vendorSlug = \Illuminate\Support\Str::slug($product->vendor->business_name);
+                            } elseif ($product->vendor && $product->vendor->id) {
+                                $vendorSlug = 'vendor-' . $product->vendor->id;
+                            } elseif ($product->vendor_id) {
+                                $vendorSlug = 'vendor-' . $product->vendor_id;
+                            } else {
+                                $vendorSlug = 'vendor-unknown';
+                            }
+                        @endphp
+                        <a href="{{ route('products.show', [$vendorSlug, $product->slug]) }}" class="text-decoration-none text-dark">
+                            @php
+                                $imageUrl = null;
+                                if ($product->main_image) {
+                                    if (str_starts_with($product->main_image, 'http')) {
+                                        $imageUrl = $product->main_image;
+                                    } else {
+                                        $imageUrl = asset('storage/' . $product->main_image);
+                                    }
+                                }
+                            @endphp
+                            
+                            @if($imageUrl)
+                            <img src="{{ $imageUrl }}" 
+                                 class="card-img-top" 
+                                 alt="{{ $product->name }}"
+                                 style="height: 200px; object-fit: contain;"
+                                 onerror="this.src='{{ asset('images/no-image.jpg') }}'">
+                            @else
+                            <div class="bg-light d-flex align-items-center justify-content-center" 
+                                 style="height: 200px;">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                            @endif
+
+                            <div class="card-body">
+                                <h6 class="card-title" style="min-height: 40px;">
+                                    {{ \Str::limit($product->name, 50) }}
+                                </h6>
+                                
+                                <div class="mb-2">
+                                    @php
+                                        // Fiyatı TL'ye çevir
+                                        $productCurrency = $product->currency ?? 'TRY';
+                                        if ($productCurrency !== 'TRY') {
+                                            $displayPrice = \App\Helpers\CurrencyHelper::convert($product->price, $productCurrency, 'TRY');
+                                            $displayComparePrice = $product->compare_price ? \App\Helpers\CurrencyHelper::convert($product->compare_price, $productCurrency, 'TRY') : null;
+                                        } else {
+                                            $displayPrice = $product->price;
+                                            $displayComparePrice = $product->compare_price;
+                                        }
+                                    @endphp
+                                    @if($displayComparePrice && $displayComparePrice > $displayPrice)
+                                    <small class="text-muted text-decoration-line-through">
+                                        {{ number_format($displayComparePrice, 2, ',', '.') }} ₺
+                                    </small>
+                                    <br>
+                                    @endif
+                                    <strong style="color: #ff6b35; font-size: 1.3rem; font-weight: 700;">
+                                        {{ number_format($displayPrice, 2, ',', '.') }} ₺
+                                    </strong>
+                                </div>
+
+                                @if($product->stock_quantity > 0)
+                                <small class="text-success">
+                                    <i class="bi bi-check-circle"></i> Stokta
+                                </small>
+                                @else
+                                <small class="text-danger">
+                                    <i class="bi bi-x-circle"></i> Stokta Yok
+                                </small>
+                                @endif
+                            </div>
                         </a>
-
-                        @if($category->children && $category->children->count())
-                        <div class="subcategories">
-                            @foreach($category->children->take(3) as $child)
-                                <a href="/category/{{ $category->slug }}/{{ $child->slug }}" class="subcategory-item">{{ $child->name }}</a>
-                            @endforeach
+                        
+                        <div class="card-footer bg-transparent">
+                            @if($product->stock_quantity > 0)
+                            @php
+                                // Vendor slug oluştur - 'satici' kullanma, vendor ID kullan
+                            if ($product->vendor && $product->vendor->business_name) {
+                                $vendorSlug = \Illuminate\Support\Str::slug($product->vendor->business_name);
+                            } elseif ($product->vendor && $product->vendor->id) {
+                                $vendorSlug = 'vendor-' . $product->vendor->id;
+                            } elseif ($product->vendor_id) {
+                                $vendorSlug = 'vendor-' . $product->vendor_id;
+                            } else {
+                                $vendorSlug = 'vendor-unknown';
+                            }
+                            @endphp
+                            <a href="{{ route('products.show', [$vendorSlug, $product->slug]) }}" class="btn btn-primary btn-sm w-100">
+                                <i class="bi bi-cart-plus"></i> Sepete Ekle
+                            </a>
+                            @else
+                            <button class="btn btn-secondary btn-sm w-100" disabled>
+                                <i class="bi bi-x-circle"></i> Stokta Yok
+                            </button>
+                            @endif
                         </div>
-                        @endif
                     </div>
                 </div>
                 @endforeach
             </div>
-        </div>
-    </section>
 
+            <!-- Pagination -->
+            @if($products->hasPages())
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $products->links() }}
+            </div>
+            @endif
+
+            @else
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Aradığınız kriterlere uygun ürün bulunamadı.
+            </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+<style>
+.product-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.sticky-top {
+    position: sticky;
+    z-index: 1020;
+}
+</style>
 @endsection

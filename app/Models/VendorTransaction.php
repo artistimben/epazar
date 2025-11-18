@@ -10,6 +10,8 @@ class VendorTransaction extends Model
 {
     use HasFactory;
 
+    protected $connection = 'analytics_db';
+
     protected $fillable = [
         'vendor_id',
         'order_id',

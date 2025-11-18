@@ -1,35 +1,184 @@
-
-
 <?php $__env->startSection('title', 'Ürün Yönetimi'); ?>
 
 <?php $__env->startSection('content'); ?>
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="mb-0">
+<style>
+    .product-tabs {
+        border-bottom: 2px solid #e0e0e0;
+        margin-bottom: 16px;
+    }
+    .product-tabs .nav-link {
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #666;
+        border: none;
+        border-bottom: 3px solid transparent;
+        background: none;
+        margin-right: 8px;
+        transition: all 0.2s;
+    }
+    .product-tabs .nav-link:hover {
+        color: var(--brand-primary);
+        border-bottom-color: rgba(242, 122, 26, 0.3);
+    }
+    .product-tabs .nav-link.active {
+        color: var(--brand-primary);
+        border-bottom-color: var(--brand-primary);
+        font-weight: 600;
+    }
+    .product-tabs .nav-link .count {
+        margin-left: 6px;
+        font-weight: 400;
+        color: #999;
+    }
+    .product-tabs .nav-link.active .count {
+        color: var(--brand-primary);
+    }
+    .filter-section-compact {
+        background: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 16px;
+    }
+    .filter-section-compact .form-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #666;
+        margin-bottom: 4px;
+    }
+    .filter-section-compact .form-control,
+    .filter-section-compact .form-select {
+        font-size: 13px;
+        padding: 6px 10px;
+        height: 32px;
+    }
+    .filter-section-compact .btn-sm {
+        font-size: 13px;
+        padding: 6px 12px;
+        height: 32px;
+    }
+    .table-compact {
+        font-size: 13px;
+    }
+    .table-compact thead th {
+        font-size: 12px;
+        font-weight: 600;
+        color: #666;
+        padding: 10px 8px;
+        background: #f8f9fa;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    .table-compact tbody td {
+        padding: 10px 8px;
+        vertical-align: middle;
+    }
+    .table-compact .product-image {
+        width: 50px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+    .table-actions {
+        display: flex;
+        gap: 4px;
+    }
+    .table-actions .btn {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+    .pagination {
+        margin-bottom: 0;
+    }
+    .pagination .page-link {
+        font-size: 13px;
+        padding: 4px 10px;
+        color: #666;
+        border-color: #e0e0e0;
+    }
+    .pagination .page-item.active .page-link {
+        background-color: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: white;
+    }
+    .pagination .page-link:hover {
+        color: var(--brand-primary);
+        background-color: #f8f9fa;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0" style="font-size: 20px; font-weight: 600;">
         <i class="bi bi-box me-2"></i>Ürün Yönetimi
     </h2>
     <div>
-        <a href="<?php echo e(route('vendor.products.create')); ?>" class="btn btn-primary me-2">
+        <a href="<?php echo e(route('vendor.products.create')); ?>" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-circle me-1"></i>Yeni Ürün
         </a>
-        <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#importModal">
+        <button class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#importModal">
             <i class="bi bi-upload me-1"></i>Toplu Yükle
         </button>
     </div>
 </div>
 
+<!-- Tab Navigation -->
+<ul class="nav product-tabs">
+    <li class="nav-item">
+        <a class="nav-link <?php echo e(!request('tab') || request('tab') == 'all' ? 'active' : ''); ?>" 
+           href="<?php echo e(route('vendor.products', ['tab' => 'all'])); ?>">
+            Tüm Ürünler
+            <span class="count">(<?php echo e($tabStats['all'] ?? 0); ?>)</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link <?php echo e(request('tab') == 'active' ? 'active' : ''); ?>" 
+           href="<?php echo e(route('vendor.products', ['tab' => 'active', 'status' => 'active'])); ?>">
+            Aktif Ürünler
+            <span class="count">(<?php echo e($tabStats['active'] ?? 0); ?>)</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link <?php echo e(request('tab') == 'pending' ? 'active' : ''); ?>" 
+           href="<?php echo e(route('vendor.products', ['tab' => 'pending'])); ?>">
+            Onay Sürecindeki Ürünler
+            <span class="count">(<?php echo e($tabStats['pending'] ?? 0); ?>)</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link <?php echo e(request('tab') == 'inactive' ? 'active' : ''); ?>" 
+           href="<?php echo e(route('vendor.products', ['tab' => 'inactive', 'status' => 'inactive'])); ?>">
+            Pasif Ürünler
+            <span class="count">(<?php echo e($tabStats['inactive'] ?? 0); ?>)</span>
+        </a>
+    </li>
+</ul>
+
 <!-- Filters -->
-<div class="card mb-4">
-    <div class="card-body">
-        <form method="GET" action="<?php echo e(route('vendor.products')); ?>" class="row g-3">
-            <div class="col-md-3">
-                <label for="search" class="form-label">Ürün Ara</label>
-                <input type="text" class="form-control" id="search" name="search" 
-                       value="<?php echo e(request('search')); ?>" placeholder="Ürün adı, SKU...">
+<div class="filter-section-compact">
+    <form method="GET" action="<?php echo e(route('vendor.products')); ?>" id="filterForm">
+        <?php if(request('tab')): ?>
+            <input type="hidden" name="tab" value="<?php echo e(request('tab')); ?>">
+        <?php endif; ?>
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label for="barcode" class="form-label">Barkod</label>
+                <input type="text" class="form-control" id="barcode" name="barcode" 
+                       value="<?php echo e(request('barcode')); ?>" placeholder="Barkod">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
+                <label for="search" class="form-label">Ürün Adı</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       value="<?php echo e(request('search')); ?>" placeholder="Ürün adı">
+            </div>
+            <div class="col-md-2">
+                <label for="sku" class="form-label">Stok Kodu</label>
+                <input type="text" class="form-control" id="sku" name="sku" 
+                       value="<?php echo e(request('sku')); ?>" placeholder="Stok kodu">
+            </div>
+            <div class="col-md-2">
                 <label for="category" class="form-label">Kategori</label>
                 <select class="form-select" id="category" name="category">
-                    <option value="">Tüm Kategoriler</option>
+                    <option value="">Tümü</option>
                     <?php $__currentLoopData = $categories; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <option value="<?php echo e($category->id); ?>" 
                                 <?php echo e(request('category') == $category->id ? 'selected' : ''); ?>>
@@ -56,34 +205,94 @@
                     <option value="low_stock" <?php echo e(request('stock') == 'low_stock' ? 'selected' : ''); ?>>Az Stok</option>
                 </select>
             </div>
-            <div class="col-md-2">
-                <label class="form-label">&nbsp;</label>
+            <div class="col-md-12 mt-2">
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-search"></i>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#advancedFilters">
+                        <i class="bi bi-funnel me-1"></i>Detaylı Filtreyi Aç
                     </button>
-                    <a href="<?php echo e(route('vendor.products')); ?>" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-clockwise"></i>
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="bi bi-search me-1"></i>Filtrele
+                    </button>
+                    <a href="<?php echo e(route('vendor.products', request('tab') ? ['tab' => request('tab')] : [])); ?>" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-x-circle me-1"></i>Temizle
                     </a>
                 </div>
             </div>
-        </form>
-    </div>
+        </div>
+        <!-- Advanced Filters (Collapsed) -->
+        <div class="collapse mt-3" id="advancedFilters">
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <label for="model_code" class="form-label">Model Kodu</label>
+                    <input type="text" class="form-control" id="model_code" name="model_code" 
+                           value="<?php echo e(request('model_code')); ?>" placeholder="Model kodu">
+                </div>
+                <div class="col-md-3">
+                    <label for="brand" class="form-label">Marka</label>
+                    <input type="text" class="form-control" id="brand" name="brand" 
+                           value="<?php echo e(request('brand')); ?>" placeholder="Marka">
+                </div>
+                <div class="col-md-3">
+                    <label for="date_from" class="form-label">Başlangıç Tarihi</label>
+                    <input type="date" class="form-control" id="date_from" name="date_from" 
+                           value="<?php echo e(request('date_from')); ?>">
+                </div>
+                <div class="col-md-3">
+                    <label for="date_to" class="form-label">Bitiş Tarihi</label>
+                    <input type="date" class="form-control" id="date_to" name="date_to" 
+                           value="<?php echo e(request('date_to')); ?>">
+                </div>
+            </div>
+        </div>
+    </form>
 </div>
 
 <!-- Products Table -->
 <div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <h5 class="mb-0">Ürünler (<?php echo e($products->total()); ?> ürün)</h5>
-        <div class="btn-group" role="group">
-            <input type="radio" class="btn-check" name="view" id="gridView" autocomplete="off">
-            <label class="btn btn-outline-primary" for="gridView">
-                <i class="bi bi-grid-3x3"></i>
-            </label>
-            <input type="radio" class="btn-check" name="view" id="listView" autocomplete="off" checked>
-            <label class="btn btn-outline-primary" for="listView">
-                <i class="bi bi-list"></i>
-            </label>
+    <div class="card-header bg-white border-bottom" style="padding: 12px 16px;">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h6 class="mb-0" style="font-size: 14px; font-weight: 600;"><?php echo e(request('tab') == 'active' ? 'Aktif Ürünler' : (request('tab') == 'pending' ? 'Onay Sürecindeki Ürünler' : (request('tab') == 'inactive' ? 'Pasif Ürünler' : 'Tüm Ürünler'))); ?></h6>
+                <small class="text-muted" style="font-size: 12px;"><?php echo e($products->total()); ?> ürün</small>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <div class="btn-group btn-group-sm" role="group">
+                    <input type="radio" class="btn-check" name="view" id="gridView" autocomplete="off">
+                    <label class="btn btn-outline-primary" for="gridView" style="font-size: 12px; padding: 4px 8px;">
+                        <i class="bi bi-grid-3x3"></i>
+                    </label>
+                    <input type="radio" class="btn-check" name="view" id="listView" autocomplete="off" checked>
+                    <label class="btn btn-outline-primary" for="listView" style="font-size: 12px; padding: 4px 8px;">
+                        <i class="bi bi-list"></i>
+                    </label>
+                </div>
+                <div class="dropdown">
+                    <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" style="font-size: 12px;">
+                        <i class="bi bi-download me-1"></i>Excel İle İndir
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-file-excel me-2"></i>Excel Formatında</a></li>
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-file-pdf me-2"></i>PDF Formatında</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <!-- Toplu İşlem Menüsü -->
+        <div id="bulkActionsBar" class="alert alert-info mb-0 mt-2 d-none" style="padding: 8px 12px; font-size: 13px;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <i class="bi bi-check-circle me-2"></i>
+                    <span id="selectedCount">0</span> ürün seçildi
+                </div>
+                <div>
+                    <button class="btn btn-sm btn-danger" onclick="bulkDeleteProducts()" style="font-size: 12px;">
+                        <i class="bi bi-trash me-1"></i>Seçilenleri Sil
+                    </button>
+                    <button class="btn btn-sm btn-secondary ms-2" onclick="clearSelection()" style="font-size: 12px;">
+                        <i class="bi bi-x me-1"></i>Seçimi Temizle
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
     <div class="card-body p-0">
@@ -95,20 +304,50 @@
                     <div class="col-md-6 col-lg-4">
                         <div class="card product-card h-100">
                             <div class="position-relative">
-                                <img src="<?php echo e($product->main_image ?? 'https://via.placeholder.com/300x200?text=Ürün+Resmi'); ?>" 
+                                <img src="<?php echo e($product->main_image ? (str_starts_with($product->main_image, 'http') ? $product->main_image : asset($product->main_image)) : 'https://via.placeholder.com/300x200?text=Ürün+Resmi'); ?>" 
                                      class="card-img-top" alt="<?php echo e($product->name); ?>" style="height: 200px; object-fit: cover;">
+                                <div class="position-absolute top-0 start-0 m-2">
+                                    <input type="checkbox" class="form-check-input product-checkbox" 
+                                           value="<?php echo e($product->id); ?>" 
+                                           style="width: 20px; height: 20px; cursor: pointer;">
+                                </div>
                                 <div class="position-absolute top-0 end-0 m-2">
-                                    <span class="badge <?php echo e($product->is_active ? 'bg-success' : 'bg-danger'); ?>">
-                                        <?php echo e($product->is_active ? 'Aktif' : 'Pasif'); ?>
+                                    <div class="d-flex flex-column gap-1">
+                                        <span class="badge <?php echo e($product->is_active ? 'bg-success' : 'bg-danger'); ?>">
+                                            <?php echo e($product->is_active ? 'Aktif' : 'Pasif'); ?>
 
-                                    </span>
+                                        </span>
+                                        <?php if(!$product->admin_approved && !$product->admin_rejected): ?>
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-clock"></i> Onay Bekliyor
+                                            </span>
+                                        <?php elseif($product->admin_rejected): ?>
+                                            <span class="badge bg-danger" title="<?php echo e($product->rejection_reason); ?>">
+                                                <i class="bi bi-x-circle"></i> Reddedildi
+                                            </span>
+                                        <?php elseif($product->admin_approved): ?>
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle"></i> Onaylı
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             </div>
                             <div class="card-body">
                                 <h6 class="card-title"><?php echo e(Str::limit($product->name, 50)); ?></h6>
                                 <p class="card-text text-muted small"><?php echo e(Str::limit($product->description, 80)); ?></p>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold text-primary"><?php echo e(number_format($product->price, 0, ',', '.')); ?> ₺</span>
+                                    <span class="fw-bold text-primary">
+                                        <?php
+                                            $currencySymbol = match($product->currency ?? 'TRY') {
+                                                'USD' => '$',
+                                                'EUR' => '€',
+                                                default => '₺'
+                                            };
+                                        ?>
+                                        <?php echo e(number_format($product->price, 2, ',', '.')); ?> <?php echo e($currencySymbol); ?>
+
+                                    </span>
                                     <small class="text-muted">Stok: <?php echo e($product->stock_quantity ?? 0); ?></small>
                                 </div>
                                 <div class="d-flex gap-1">
@@ -135,65 +374,125 @@
             <!-- List View -->
             <div id="listViewContent" class="">
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-light">
+                    <table class="table table-hover mb-0 table-compact">
+                        <thead>
                             <tr>
-                                <th width="60">Resim</th>
-                                <th>Ürün Adı</th>
-                                <th>Kategori</th>
-                                <th>Fiyat</th>
-                                <th>Stok</th>
-                                <th>Durum</th>
-                                <th width="120">İşlemler</th>
+                                <th width="40" style="padding: 8px;">
+                                    <input type="checkbox" class="form-check-input" id="selectAll" 
+                                           style="cursor: pointer; width: 16px; height: 16px;" title="Tümünü Seç">
+                                </th>
+                                <th width="80">Ürün Bilgisi</th>
+                                <th>Varyant</th>
+                                <th width="100">Durum</th>
+                                <th width="100">Stok Kodu</th>
+                                <th width="120">Fiyat</th>
+                                <th width="80">Stok</th>
+                                <th width="100">İşlemler</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php $__currentLoopData = $products; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $product): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                             <tr>
-                                <td>
-                                    <img src="<?php echo e($product->main_image ?? 'https://via.placeholder.com/60x60?text=Resim'); ?>" 
-                                         class="rounded" width="60" height="60" style="object-fit: cover;">
+                                <td style="padding: 8px;">
+                                    <input type="checkbox" class="form-check-input product-checkbox" 
+                                           value="<?php echo e($product->id); ?>" 
+                                           style="cursor: pointer; width: 16px; height: 16px;">
                                 </td>
                                 <td>
-                                    <div>
-                                        <strong><?php echo e($product->name); ?></strong>
-                                        <br>
-                                        <small class="text-muted"><?php echo e(Str::limit($product->description, 50)); ?></small>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="<?php echo e($product->main_image ? (str_starts_with($product->main_image, 'http') ? $product->main_image : asset($product->main_image)) : 'https://via.placeholder.com/50x50?text=Resim'); ?>" 
+                                             class="product-image" alt="<?php echo e($product->name); ?>">
+                                        <div>
+                                            <div style="font-size: 13px; font-weight: 500; line-height: 1.3; margin-bottom: 2px;">
+                                                <?php echo e(Str::limit($product->name, 40)); ?>
+
+                                            </div>
+                                            <small class="text-muted" style="font-size: 11px;">
+                                                <?php echo e($product->category_name ?? 'Kategori Yok'); ?>
+
+                                            </small>
+                                        </div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="badge bg-secondary">
-                                        <?php echo e($product->category_name ?? 'Kategori Yok'); ?>
-
-                                    </span>
+                                    <small class="text-muted" style="font-size: 12px;">
+                                        <?php if($product->sku): ?>
+                                            <div>SKU: <?php echo e($product->sku); ?></div>
+                                        <?php endif; ?>
+                                        <?php if($product->barcode): ?>
+                                            <div>Barkod: <?php echo e($product->barcode); ?></div>
+                                        <?php endif; ?>
+                                    </small>
                                 </td>
-                                <td class="fw-bold"><?php echo e(number_format($product->price, 0, ',', '.')); ?> ₺</td>
                                 <td>
-                                    <span class="<?php echo e(($product->stock_quantity ?? 0) > 10 ? 'text-success' : 'text-danger'); ?>">
+                                    <div class="d-flex flex-column gap-1">
+                                        <span class="badge <?php echo e($product->is_active ? 'bg-success' : 'bg-danger'); ?>" style="font-size: 11px; padding: 3px 8px;">
+                                            <?php echo e($product->is_active ? 'Satışta' : 'Pasif'); ?>
+
+                                        </span>
+                                        <?php if(!$product->admin_approved && !$product->admin_rejected): ?>
+                                            <span class="badge bg-warning text-dark" style="font-size: 11px; padding: 3px 8px;">
+                                                <i class="bi bi-clock"></i> Onay Bekliyor
+                                            </span>
+                                        <?php elseif($product->admin_rejected): ?>
+                                            <span class="badge bg-danger" style="font-size: 11px; padding: 3px 8px;" data-bs-toggle="tooltip" title="<?php echo e($product->rejection_reason ?? ''); ?>">
+                                                <i class="bi bi-x-circle"></i> Reddedildi
+                                            </span>
+                                        <?php elseif($product->admin_approved): ?>
+                                            <span class="badge bg-success" style="font-size: 11px; padding: 3px 8px;">
+                                                <i class="bi bi-check-circle"></i> Onaylı
+                                            </span>
+                                        <?php endif; ?>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small style="font-size: 12px; color: #666;">
+                                        <?php echo e($product->sku ?? '-'); ?>
+
+                                    </small>
+                                </td>
+                                <td>
+                                    <div style="font-size: 13px; font-weight: 600;">
+                                        <?php
+                                            $currencySymbol = match($product->currency ?? 'TRY') {
+                                                'USD' => '$',
+                                                'EUR' => '€',
+                                                default => '₺'
+                                            };
+                                        ?>
+                                        <?php echo e(number_format($product->price, 2, ',', '.')); ?> <?php echo e($currencySymbol); ?>
+
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="<?php echo e(($product->stock_quantity ?? 0) > 10 ? 'text-success' : (($product->stock_quantity ?? 0) > 0 ? 'text-warning' : 'text-danger')); ?>" style="font-size: 13px; font-weight: 500;">
                                         <?php echo e($product->stock_quantity ?? 0); ?>
 
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="badge <?php echo e($product->is_active ? 'bg-success' : 'bg-danger'); ?>">
-                                        <?php echo e($product->is_active ? 'Aktif' : 'Pasif'); ?>
-
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="btn-group btn-group-sm">
-                                        <button onclick="openEditModal(<?php echo e($product->id); ?>)" 
-                                           class="btn btn-outline-primary" title="Düzenle">
-                                            <i class="bi bi-pencil"></i>
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" style="font-size: 12px; padding: 4px 8px;">
+                                            İşlemler
                                         </button>
-                                        <a href="/urun/<?php echo e($product->slug); ?>" 
-                                           class="btn btn-outline-secondary" title="Görüntüle" target="_blank">
-                                            <i class="bi bi-eye"></i>
-                                        </a>
-                                        <button class="btn btn-outline-danger" 
-                                                onclick="deleteProduct(<?php echo e($product->id); ?>)" title="Sil">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            <li>
+                                                <a class="dropdown-item" href="#" onclick="openEditModal(<?php echo e($product->id); ?>); return false;">
+                                                    <i class="bi bi-pencil me-2"></i>Düzenle
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item" href="/urun/<?php echo e($product->slug); ?>" target="_blank">
+                                                    <i class="bi bi-eye me-2"></i>Detaya Git
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <a class="dropdown-item text-danger" href="#" onclick="deleteProduct(<?php echo e($product->id); ?>); return false;">
+                                                    <i class="bi bi-trash me-2"></i>Sil
+                                                </a>
+                                            </li>
+                                        </ul>
                                     </div>
                                 </td>
                             </tr>
@@ -204,9 +503,32 @@
             </div>
 
             <!-- Pagination -->
-            <div class="card-footer">
-                <?php echo e($products->links()); ?>
+            <div class="card-footer bg-white" style="padding: 12px 16px; border-top: 1px solid #e0e0e0;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div style="font-size: 13px; color: #666;">
+                        Toplam <?php echo e($products->total()); ?> ürün gösteriliyor
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span style="font-size: 13px; color: #666; margin-right: 8px;">Her Sayfada:</span>
+                        <select class="form-select form-select-sm" style="width: auto; font-size: 13px; padding: 4px 8px; height: 28px;" onchange="window.location.href = this.value">
+                            <option value="<?php echo e(request()->fullUrlWithQuery(['per_page' => 20])); ?>" <?php echo e(request('per_page', 20) == 20 ? 'selected' : ''); ?>>20 Ürün(ler)</option>
+                            <option value="<?php echo e(request()->fullUrlWithQuery(['per_page' => 50])); ?>" <?php echo e(request('per_page') == 50 ? 'selected' : ''); ?>>50 Ürün(ler)</option>
+                            <option value="<?php echo e(request()->fullUrlWithQuery(['per_page' => 100])); ?>" <?php echo e(request('per_page') == 100 ? 'selected' : ''); ?>>100 Ürün(ler)</option>
+                        </select>
+                        <div style="font-size: 13px; color: #666; margin: 0 12px;">
+                            Sayfaya Git: 
+                            <input type="number" class="form-control form-control-sm d-inline-block" 
+                                   style="width: 60px; font-size: 13px; padding: 4px; height: 28px; margin-left: 4px;" 
+                                   min="1" max="<?php echo e($products->lastPage()); ?>" 
+                                   value="<?php echo e($products->currentPage()); ?>"
+                                   onchange="if(this.value >= 1 && this.value <= <?php echo e($products->lastPage()); ?>) { const params = new URLSearchParams(window.location.search); params.set('page', this.value); window.location.href = '<?php echo e(request()->url()); ?>?' + params.toString(); }">
+                        </div>
+                        <div>
+                            <?php echo e($products->links('pagination::bootstrap-4')); ?>
 
+                        </div>
+                    </div>
+                </div>
             </div>
         <?php else: ?>
             <div class="text-center py-5">
@@ -304,9 +626,123 @@ document.addEventListener('DOMContentLoaded', function() {
             gridContent.classList.add('d-none');
         }
     });
+
+    // Toplu Seçim - Tümünü Seç/Bırak
+    const selectAllCheckbox = document.getElementById('selectAll');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.product-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+            });
+            updateBulkActionsBar();
+        });
+    }
+
+    // Tek tek seçim değişikliklerini dinle
+    const productCheckboxes = document.querySelectorAll('.product-checkbox');
+    productCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            updateBulkActionsBar();
+            
+            // Tümünü seç checkbox'ını güncelle
+            const allChecked = Array.from(productCheckboxes).every(cb => cb.checked);
+            const anyChecked = Array.from(productCheckboxes).some(cb => cb.checked);
+            
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = allChecked;
+                selectAllCheckbox.indeterminate = anyChecked && !allChecked;
+            }
+        });
+    });
 });
 
 let currentProductId = null;
+
+// Toplu İşlem Menüsünü Güncelle
+function updateBulkActionsBar() {
+    const selectedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
+    const bulkActionsBar = document.getElementById('bulkActionsBar');
+    const selectedCount = document.getElementById('selectedCount');
+    
+    if (selectedCheckboxes.length > 0) {
+        bulkActionsBar.classList.remove('d-none');
+        selectedCount.textContent = selectedCheckboxes.length;
+    } else {
+        bulkActionsBar.classList.add('d-none');
+    }
+}
+
+// Seçimi Temizle
+function clearSelection() {
+    const checkboxes = document.querySelectorAll('.product-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+    });
+    
+    const selectAllCheckbox = document.getElementById('selectAll');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.checked = false;
+        selectAllCheckbox.indeterminate = false;
+    }
+    
+    updateBulkActionsBar();
+}
+
+// Toplu Ürün Silme
+function bulkDeleteProducts() {
+    const selectedCheckboxes = document.querySelectorAll('.product-checkbox:checked');
+    const productIds = Array.from(selectedCheckboxes).map(cb => cb.value);
+    
+    if (productIds.length === 0) {
+        alert('Lütfen silmek istediğiniz ürünleri seçin.');
+        return;
+    }
+    
+    if (!confirm(`${productIds.length} ürünü silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.`)) {
+        return;
+    }
+    
+    // CSRF token'ı al
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                     document.querySelector('input[name="_token"]')?.value ||
+                     '<?php echo e(csrf_token()); ?>';
+    
+    // Butonu devre dışı bırak
+    const deleteBtn = event.target;
+    deleteBtn.disabled = true;
+    deleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Siliniyor...';
+    
+    fetch('/satici/products/bulk-delete', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': csrfToken,
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+            product_ids: productIds
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            location.reload();
+        } else {
+            alert('Hata: ' + data.message);
+            deleteBtn.disabled = false;
+            deleteBtn.innerHTML = '<i class="bi bi-trash me-1"></i>Seçilenleri Sil';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ürünler silinirken bir hata oluştu');
+        deleteBtn.disabled = false;
+        deleteBtn.innerHTML = '<i class="bi bi-trash me-1"></i>Seçilenleri Sil';
+    });
+}
 
 // Modal açma fonksiyonu
 function openEditModal(productId) {
@@ -337,7 +773,8 @@ function openEditModal(productId) {
             'X-Requested-With': 'XMLHttpRequest',
             'Accept': 'application/json',
             'X-CSRF-TOKEN': csrfToken,
-        }
+        },
+        credentials: 'same-origin'
     })
     .then(response => {
         console.log('Response status:', response.status);
@@ -412,8 +849,14 @@ function openEditModal(productId) {
                     <input type="text" class="form-control" id="edit_sku" name="sku" value="${product.sku || ''}">
                 </div>
                 <div class="col-md-6">
-                    <label for="edit_barcode" class="form-label">Barkod</label>
-                    <input type="text" class="form-control" id="edit_barcode" name="barcode" value="${product.barcode || ''}">
+                    <label for="edit_barcode" class="form-label">Barkod <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="edit_barcode" name="barcode" 
+                           value="${product.barcode || ''}" 
+                           pattern="^[0-9]{8}$|^[0-9]{12,13}$|^[0-9]{14}$"
+                           maxlength="14" required>
+                    <small class="form-text text-muted">
+                        <i class="bi bi-info-circle"></i> EAN-8 (8 haneli), EAN-13/UPC-A (12-13 haneli) veya ITF-14 (14 haneli)
+                    </small>
                 </div>
             </div>
 
@@ -433,16 +876,48 @@ function openEditModal(productId) {
                 <div class="col-12">
                     <h5 class="border-bottom pb-2 mb-3">Fiyat Bilgileri</h5>
                 </div>
-                <div class="col-md-4">
-                    <label for="edit_price" class="form-label">Satış Fiyatı (₺) <span class="text-danger">*</span></label>
-                    <input type="number" step="0.01" class="form-control" id="edit_price" name="price" value="${product.price || ''}" required>
+                <div class="col-md-3">
+                    <label for="edit_currency" class="form-label">Para Birimi <span class="text-danger">*</span></label>
+                    <select class="form-select" id="edit_currency" name="currency" required>
+                        <option value="TRY" ${(product.currency || 'TRY') === 'TRY' ? 'selected' : ''}>₺ Türk Lirası</option>
+                        <option value="USD" ${product.currency === 'USD' ? 'selected' : ''}>$ Amerikan Doları</option>
+                        <option value="EUR" ${product.currency === 'EUR' ? 'selected' : ''}>€ Euro</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="edit_price" class="form-label">Satış Fiyatı (KDV Hariç) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.01" class="form-control" id="edit_price" name="price" value="${product.price || ''}" required onkeyup="calculateVAT()">
+                </div>
+                <div class="col-md-2">
+                    <label for="edit_vat_rate" class="form-label">KDV Oranı (%)</label>
+                    <select class="form-select" id="edit_vat_rate" name="vat_rate" onchange="calculateVAT()">
+                        <option value="0" ${(product.vat_rate || 0) == 0 ? 'selected' : ''}>KDV Yok</option>
+                        <option value="1" ${product.vat_rate == 1 ? 'selected' : ''}>%1</option>
+                        <option value="10" ${product.vat_rate == 10 ? 'selected' : ''}>%10</option>
+                        <option value="20" ${product.vat_rate == 20 ? 'selected' : ''}>%20</option>
+                    </select>
                 </div>
                 <div class="col-md-4">
-                    <label for="edit_compare_price" class="form-label">Karşılaştırma Fiyatı (₺)</label>
+                    <label class="form-label">KDV Dahil Fiyat</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control bg-light" id="edit_price_with_vat" readonly>
+                        <span class="input-group-text bg-success text-white">
+                            <i class="bi bi-check-circle"></i>
+                        </span>
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle"></i> Müşterinin ödeyeceği tutar
+                    </small>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="edit_compare_price" class="form-label">Karşılaştırma Fiyatı</label>
                     <input type="number" step="0.01" class="form-control" id="edit_compare_price" name="compare_price" value="${product.compare_price || ''}">
                 </div>
-                <div class="col-md-4">
-                    <label for="edit_cost_price" class="form-label">Maliyet Fiyatı (₺)</label>
+                <div class="col-md-6">
+                    <label for="edit_cost_price" class="form-label">Maliyet Fiyatı</label>
                     <input type="number" step="0.01" class="form-control" id="edit_cost_price" name="cost_price" value="${product.cost_price || ''}">
                 </div>
             </div>
@@ -489,14 +964,10 @@ function openEditModal(productId) {
                                 // Zaten tam yol
                                 imageUrl = image;
                                 console.log('Full path image:', imageUrl);
-                            } else if (image.startsWith('images/')) {
-                                // Storage resimler
-                                imageUrl = '/' + image;
-                                console.log('Storage image:', imageUrl);
                             } else {
-                                // Diğer durumlar için storage'a ekle
-                                imageUrl = '/storage/' + image;
-                                console.log('Default storage image:', imageUrl);
+                                // images/ ile başlıyorsa veya başka bir yol ise başına / ekle
+                                imageUrl = '/' + image;
+                                console.log('Relative path image:', imageUrl);
                             }
                             
                             return `
@@ -526,30 +997,361 @@ function openEditModal(productId) {
                 </div>
             </div>
 
+            <!-- Ürün Özellikleri -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5 class="border-bottom pb-2 mb-3">
+                        Ürün Özellikleri
+                        <button type="button" class="btn btn-sm btn-outline-primary float-end" onclick="addProductAttribute()">
+                            <i class="bi bi-plus-circle"></i> Özellik Ekle
+                        </button>
+                    </h5>
+                </div>
+                <div class="col-12">
+                    <div id="product-attributes-container">
+                        ${renderProductAttributes(product.attributes || {})}
+                    </div>
+                </div>
+            </div>
+
             <!-- Durum Ayarları -->
             <div class="row mb-4">
                 <div class="col-12">
                     <h5 class="border-bottom pb-2 mb-3">Durum Ayarları</h5>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-12">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="edit_is_active" name="is_active" value="1" ${product.is_active ? 'checked' : ''}>
                         <label class="form-check-label" for="edit_is_active">
                             Ürün Aktif
                         </label>
                     </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" id="edit_is_featured" name="is_featured" value="1" ${product.is_featured ? 'checked' : ''}>
-                        <label class="form-check-label" for="edit_is_featured">
-                            Öne Çıkan Ürün
-                        </label>
-                    </div>
+                    <small class="form-text text-muted">
+                        <i class="bi bi-info-circle"></i> Not: "Öne Çıkan Ürün" ayarı sadece yönetici tarafından yapılabilir.
+                    </small>
                 </div>
             </div>
         </form>
     `;
+    
+    // Barkod validasyonu ekle
+    setTimeout(() => {
+        const barcodeInput = document.getElementById('edit_barcode');
+        if (barcodeInput) {
+            barcodeInput.addEventListener('input', function(e) {
+                // Sadece rakam girişine izin ver
+                this.value = this.value.replace(/[^0-9]/g, '');
+                
+                const value = this.value;
+                const length = value.length;
+                
+                // Geçerli uzunluklar: 8, 12, 13, 14
+                if (length > 0 && length !== 8 && length !== 12 && length !== 13 && length !== 14) {
+                    if (length < 8 || length > 14) {
+                        this.setCustomValidity('Barkod 8, 12, 13 veya 14 haneli olmalıdır');
+                    }
+                } else if (length === 8 || length === 12 || length === 13 || length === 14) {
+                    // Checksum kontrolü
+                    if (validateModalBarcode(value)) {
+                        this.setCustomValidity('');
+                        this.classList.remove('is-invalid');
+                        this.classList.add('is-valid');
+                    } else {
+                        this.setCustomValidity('Geçersiz barkod (kontrol hanesi hatalı)');
+                        this.classList.remove('is-valid');
+                        this.classList.add('is-invalid');
+                    }
+                } else {
+                    this.setCustomValidity('');
+                    this.classList.remove('is-valid', 'is-invalid');
+                }
+            });
+        }
+        
+        // KDV hesaplamasını ilk yüklemede yap
+        calculateVAT();
+    }, 100);
+}
+
+// KDV Hesaplama Fonksiyonu
+function calculateVAT() {
+    const priceInput = document.getElementById('edit_price');
+    const vatRateSelect = document.getElementById('edit_vat_rate');
+    const priceWithVatInput = document.getElementById('edit_price_with_vat');
+    
+    if (!priceInput || !vatRateSelect || !priceWithVatInput) {
+        return;
+    }
+    
+    const price = parseFloat(priceInput.value) || 0;
+    const vatRate = parseFloat(vatRateSelect.value) || 0;
+    
+    // KDV hesapla
+    const vatAmount = price * (vatRate / 100);
+    const priceWithVat = price + vatAmount;
+    
+    // KDV dahil fiyatı göster
+    if (price > 0) {
+        priceWithVatInput.value = priceWithVat.toFixed(2) + ' (KDV: ' + vatAmount.toFixed(2) + ')';
+    } else {
+        priceWithVatInput.value = '0.00';
+    }
+}
+
+// Ürün özelliklerini render et
+function renderProductAttributes(attributes) {
+    let html = '';
+    let attributeIndex = 0;
+    
+    // Attributes boş mu veya object değil mi kontrol et
+    if (!attributes || typeof attributes !== 'object') {
+        return '<p class="text-muted">Henüz ürün özelliği eklenmemiş.</p>';
+    }
+    
+    // "Ürün Özellikleri" anahtarını kontrol et (XML'den gelen teknik özellikler)
+    if (attributes['Ürün Özellikleri']) {
+        const technicalSpecs = attributes['Ürün Özellikleri'];
+        html += `
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <i class="bi bi-cpu"></i> Teknik Özellikler (XML'den Aktarılan)
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="35%">Özellik</th>
+                                    <th width="55%">Değer</th>
+                                    <th width="10%" class="text-center">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="technical-specs-tbody">
+        `;
+        
+        for (const [key, value] of Object.entries(technicalSpecs)) {
+            html += `
+                <tr class="attribute-row" data-index="${attributeIndex}">
+                    <td>
+                        <input type="text" class="form-control form-control-sm" name="attribute_keys[]" 
+                               value="${escapeHtml(key)}" placeholder="Özellik Adı">
+                    </td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm" name="attribute_values[]" 
+                               value="${escapeHtml(value)}" placeholder="Değer">
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeAttribute(${attributeIndex})" title="Sil">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+            attributeIndex++;
+        }
+        
+        html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Diğer attributes
+    const otherKeys = Object.keys(attributes).filter(k => k !== 'Ürün Özellikleri');
+    if (otherKeys.length > 0) {
+        html += `
+            <div class="card mb-3">
+                <div class="card-header bg-secondary text-white">
+                    <i class="bi bi-list-ul"></i> Diğer Özellikler
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="35%">Özellik</th>
+                                    <th width="55%">Değer</th>
+                                    <th width="10%" class="text-center">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="other-attributes-tbody">
+        `;
+        
+        for (const key of otherKeys) {
+            const value = attributes[key];
+            // Nested object ise atla
+            if (typeof value === 'object') continue;
+            
+            html += `
+                <tr class="attribute-row" data-index="${attributeIndex}">
+                    <td>
+                        <input type="text" class="form-control form-control-sm" name="attribute_keys[]" 
+                               value="${escapeHtml(key)}" placeholder="Özellik Adı">
+                    </td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm" name="attribute_values[]" 
+                               value="${escapeHtml(value)}" placeholder="Değer">
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-danger" onclick="removeAttribute(${attributeIndex})" title="Sil">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+            attributeIndex++;
+        }
+        
+        html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    if (html === '') {
+        return '<p class="text-muted">Henüz ürün özelliği eklenmemiş. "Özellik Ekle" butonuna tıklayarak yeni özellik ekleyebilirsiniz.</p>';
+    }
+    
+    return html;
+}
+
+// HTML escape fonksiyonu
+function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Yeni özellik ekle
+function addProductAttribute() {
+    const container = document.getElementById('product-attributes-container');
+    const existingRows = container.querySelectorAll('.attribute-row');
+    const newIndex = existingRows.length;
+    
+    // Eğer container'da sadece "Henüz ürün özelliği eklenmemiş" mesajı varsa, yeni tablo oluştur
+    if (container.querySelector('p.text-muted')) {
+        container.innerHTML = `
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-plus-circle"></i> Manuel Eklenen Özellikler
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="35%">Özellik</th>
+                                    <th width="55%">Değer</th>
+                                    <th width="10%" class="text-center">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manual-attributes-tbody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+    
+    // Manuel özellikler tablosunu bul veya oluştur
+    let tbody = document.getElementById('manual-attributes-tbody');
+    if (!tbody) {
+        // Eğer manuel özellikler tablosu yoksa, container'a ekle
+        const newCard = document.createElement('div');
+        newCard.className = 'card mb-3';
+        newCard.innerHTML = `
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-plus-circle"></i> Manuel Eklenen Özellikler
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="35%">Özellik</th>
+                                <th width="55%">Değer</th>
+                                <th width="10%" class="text-center">İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manual-attributes-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        container.appendChild(newCard);
+        tbody = document.getElementById('manual-attributes-tbody');
+    }
+    
+    // Yeni satır ekle
+    const newRow = document.createElement('tr');
+    newRow.className = 'attribute-row';
+    newRow.setAttribute('data-index', newIndex);
+    newRow.innerHTML = `
+        <td>
+            <input type="text" class="form-control form-control-sm" name="attribute_keys[]" 
+                   placeholder="Özellik Adı (örn: Renk, Beden, Malzeme)">
+        </td>
+        <td>
+            <input type="text" class="form-control form-control-sm" name="attribute_values[]" 
+                   placeholder="Değer (örn: Siyah, XL, Pamuk)">
+        </td>
+        <td class="text-center">
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeAttribute(${newIndex})" title="Sil">
+                <i class="bi bi-trash"></i>
+            </button>
+        </td>
+    `;
+    
+    tbody.appendChild(newRow);
+}
+
+// Özellik sil
+function removeAttribute(index) {
+    const row = document.querySelector(`.attribute-row[data-index="${index}"]`);
+    if (row) {
+        const tbody = row.closest('tbody');
+        row.remove();
+        
+        // Eğer tbody boşaldıysa, kartı da sil
+        if (tbody && tbody.querySelectorAll('.attribute-row').length === 0) {
+            const card = tbody.closest('.card');
+            if (card) {
+                card.remove();
+            }
+        }
+    }
+    
+    // Eğer hiç özellik kalmadıysa, bilgi mesajı göster
+    const container = document.getElementById('product-attributes-container');
+    if (container.querySelectorAll('.attribute-row').length === 0) {
+        container.innerHTML = '<p class="text-muted">Henüz ürün özelliği eklenmemiş. "Özellik Ekle" butonuna tıklayarak yeni özellik ekleyebilirsiniz.</p>';
+    }
+}
+
+// Modal için barkod doğrulama fonksiyonu
+function validateModalBarcode(barcode) {
+    if (!barcode || barcode.length < 8) return false;
+    
+    const digits = barcode.split('').map(Number);
+    const checkDigit = digits.pop();
+    
+    // EAN-13, UPC-A, EAN-8, ITF-14 için checksum hesaplama
+    let sum = 0;
+    digits.reverse().forEach((digit, index) => {
+        sum += index % 2 === 0 ? digit * 3 : digit;
+    });
+    
+    const calculatedCheck = (10 - (sum % 10)) % 10;
+    return calculatedCheck === checkDigit;
 }
 
 // Değişiklikleri kaydet
@@ -563,9 +1365,24 @@ function saveProductChanges() {
     if (!document.getElementById('edit_is_active').checked) {
         formData.set('is_active', '0');
     }
-    if (!document.getElementById('edit_is_featured').checked) {
-        formData.set('is_featured', '0');
-    }
+    // is_featured kaldırıldı - sadece admin ayarlayabilir
+    
+    // Ürün özelliklerini topla ve JSON olarak ekle
+    const attributeKeys = document.querySelectorAll('input[name="attribute_keys[]"]');
+    const attributeValues = document.querySelectorAll('input[name="attribute_values[]"]');
+    const attributes = {};
+    
+    attributeKeys.forEach((keyInput, index) => {
+        const key = keyInput.value.trim();
+        const value = attributeValues[index]?.value.trim();
+        
+        if (key && value) {
+            attributes[key] = value;
+        }
+    });
+    
+    // Attributes'ı JSON string olarak ekle
+    formData.append('attributes', JSON.stringify(attributes));
     
     // CSRF token ekle
     formData.append('_method', 'PUT');
@@ -586,6 +1403,7 @@ function saveProductChanges() {
             'X-CSRF-TOKEN': csrfToken,
             'X-Requested-With': 'XMLHttpRequest',
         },
+        credentials: 'same-origin',
         body: formData
     })
     .then(response => response.json())
@@ -598,14 +1416,25 @@ function saveProductChanges() {
             // Sayfayı yenile
             location.reload();
         } else {
-            alert('Hata: ' + (data.message || 'Ürün güncellenirken bir hata oluştu'));
+            // Validation hatalarını göster
+            let errorMessage = data.message || 'Ürün güncellenirken bir hata oluştu';
+            
+            if (data.errors) {
+                errorMessage += '\n\nHatalar:\n';
+                for (const [field, messages] of Object.entries(data.errors)) {
+                    errorMessage += `- ${field}: ${messages.join(', ')}\n`;
+                }
+            }
+            
+            alert(errorMessage);
+            console.error('Validation errors:', data.errors);
             saveBtn.disabled = false;
             saveBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i>Değişiklikleri Kaydet';
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Ürün güncellenirken bir hata oluştu');
+        alert('Ürün güncellenirken bir hata oluştu: ' + error.message);
         saveBtn.disabled = false;
         saveBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i>Değişiklikleri Kaydet';
     });
@@ -614,12 +1443,13 @@ function saveProductChanges() {
          // Resim silme fonksiyonu
          function removeImage(imagePath, index) {
              if (confirm('Bu resmi silmek istediğinizden emin misiniz?')) {
-                 fetch(`/satici/products/${currentProductId}/remove-image`, {
+                fetch(`/satici/products/${currentProductId}/remove-image`, {
                      method: 'POST',
                      headers: {
                          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                          'Content-Type': 'application/json',
                      },
+                     credentials: 'same-origin',
                      body: JSON.stringify({
                          image_path: imagePath,
                          image_index: index
@@ -658,6 +1488,7 @@ function saveProductChanges() {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                 'Content-Type': 'application/json',
             },
+            credentials: 'same-origin',
         })
         .then(response => response.json())
         .then(data => {
@@ -671,6 +1502,52 @@ function saveProductChanges() {
             console.error('Error:', error);
             alert('Bir hata oluştu');
         });
+    }
+}
+
+// Tüm Ürünleri Sil
+function deleteAllProducts() {
+    if (confirm('⚠️ DİKKAT! Tüm ürünlerinizi silmek üzeresiniz. Bu işlem geri alınamaz!\n\nDevam etmek istediğinizden emin misiniz?')) {
+        // İkinci onay
+        if (confirm('Son kez soruyoruz: TÜM ÜRÜNLERİNİZ SİLİNECEK!\n\nBu işlemi onaylıyor musunuz?')) {
+            // Butonu devre dışı bırak
+            const deleteBtn = document.getElementById('deleteAllProductsBtn');
+            deleteBtn.disabled = true;
+            deleteBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Siliniyor...';
+            
+            // CSRF token'ı al
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 
+                             document.querySelector('input[name="_token"]')?.value ||
+                             '<?php echo e(csrf_token()); ?>';
+            
+            // AJAX isteği gönder
+            fetch('/satici/products-delete-all', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('✅ ' + data.message);
+                    window.location.reload();
+                } else {
+                    alert('❌ Hata: ' + data.message);
+                    deleteBtn.disabled = false;
+                    deleteBtn.innerHTML = '<i class="bi bi-trash-fill me-1"></i>Tüm Ürünleri Sil';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('❌ Bir hata oluştu. Lütfen tekrar deneyin.');
+                deleteBtn.disabled = false;
+                deleteBtn.innerHTML = '<i class="bi bi-trash-fill me-1"></i>Tüm Ürünleri Sil';
+            });
+        }
     }
 }
 </script>

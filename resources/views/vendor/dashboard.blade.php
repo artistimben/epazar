@@ -1,8 +1,8 @@
 @extends('vendor.layout')
 
 @section('title', 'Dashboard')
-@section('page-title', 'Dashboard')
-@section('page-subtitle', 'Mağazanızın performansını takip edin ve satışlarınızı artırın')
+@section('page-title', '')
+@section('page-subtitle', '')
 
 @section('content')
 
@@ -70,12 +70,65 @@
     </div>
 </div>
 
+<!-- Ürün Onay Durumu -->
+@if($stats['pending_approval'] > 0 || $stats['rejected_products'] > 0)
+<div class="row mb-4">
+    @if($stats['pending_approval'] > 0)
+    <div class="col-lg-6 mb-3">
+        <a href="{{ route('vendor.products.pending') }}" class="text-decoration-none">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title text-warning mb-1">
+                                <i class="bi bi-clock-history me-2"></i>Onay Bekleyen Ürünler
+                            </h5>
+                            <p class="card-text">
+                                <strong class="fs-4">{{ $stats['pending_approval'] }}</strong> ürün admin onayı bekliyor
+                            </p>
+                        </div>
+                        <div>
+                            <i class="bi bi-arrow-right-circle fs-2 text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    @endif
+    
+    @if($stats['rejected_products'] > 0)
+    <div class="col-lg-6 mb-3">
+        <a href="{{ route('vendor.products.rejected') }}" class="text-decoration-none">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title text-danger mb-1">
+                                <i class="bi bi-x-circle me-2"></i>Reddedilen Ürünler
+                            </h5>
+                            <p class="card-text">
+                                <strong class="fs-4">{{ $stats['rejected_products'] }}</strong> ürün düzenlemelerinizi bekliyor
+                            </p>
+                        </div>
+                        <div>
+                            <i class="bi bi-arrow-right-circle fs-2 text-danger"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    @endif
+</div>
+@endif
+
 <!-- Recent Orders -->
 <div class="card">
     <div class="card-header">
         <div class="d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Son Siparişler</h5>
-            <a href="{{ route('vendor.orders') }}" class="btn btn-trendyol btn-sm">
+            <a href="{{ route('vendor.orders.index') }}" class="btn btn-brand btn-sm">
                 Tümünü Gör <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
@@ -89,7 +142,7 @@
                 <div class="col-md-3">
                     <strong>#{{ $order->order_number ?? $order->id }}</strong>
                     <br>
-                    <small class="text-muted">{{ $order->customer_name }}</small>
+                    <small class="text-muted">{{ $order->customer_name ?? 'Bilinmiyor' }}</small>
                 </div>
                 <div class="col-md-2">
                     @switch($order->status)
@@ -110,7 +163,7 @@
                     @endswitch
                 </div>
                 <div class="col-md-2">
-                    <strong>₺{{ number_format($order->price * $order->quantity, 2) }}</strong>
+                    <strong>₺{{ number_format($order->total_price ?? ($order->unit_price * $order->quantity), 2) }}</strong>
                 </div>
                 <div class="col-md-3">
                     <small class="text-muted">{{ $order->quantity }} x {{ $order->product_name }}</small>
@@ -191,19 +244,19 @@
     .stats-number {
         font-size: 1.75rem;
         font-weight: 700;
-        color: var(--trendyol-text);
+        color: var(--brand-text);
         margin-bottom: 0.25rem;
     }
     
     .stats-label {
-        color: var(--trendyol-text-light);
+        color: var(--brand-text-light);
         font-size: 0.875rem;
         font-weight: 500;
     }
     
     .order-item {
         padding: 1rem;
-        border: 1px solid var(--trendyol-border);
+        border: 1px solid var(--brand-border);
         border-radius: 8px;
         margin-bottom: 0.75rem;
         transition: all 0.2s ease;
@@ -211,7 +264,7 @@
     
     .order-item:hover {
         box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        border-color: var(--trendyol-primary);
+        border-color: var(--brand-primary);
     }
     
     .order-status {
@@ -234,12 +287,12 @@
     .table th {
         border-top: none;
         font-weight: 600;
-        color: var(--trendyol-text);
+        color: var(--brand-text);
         font-size: 0.875rem;
     }
     
     .table td {
-        border-top: 1px solid var(--trendyol-border);
+        border-top: 1px solid var(--brand-border);
         font-size: 0.875rem;
     }
 </style>

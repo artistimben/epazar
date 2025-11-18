@@ -380,7 +380,7 @@
             border: 1px solid var(--border-color);
             border-top: none;
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-            z-index: 1000;
+            z-index: 10050;
             display: none;
             padding: 30px 0;
         }
@@ -576,7 +576,7 @@
                 left: 0;
                 right: 0;
                 bottom: 0;
-                z-index: 9999;
+                z-index: 10050;
                 background: white;
                 overflow-y: auto;
             }
@@ -1613,9 +1613,21 @@
                                             <span class="ms-2 text-muted">(<?= $product['rating'] ?>)</span>
                                         </div>
                                         <div class="price mb-3">
-                                            <strong class="text-primary"><?= number_format($product['price']) ?> ₺</strong>
-                                            <?php if ($product['compare_price'] > $product['price']): ?>
-                                                <small class="text-muted text-decoration-line-through ms-2"><?= number_format($product['compare_price']) ?> ₺</small>
+                                            <?php 
+                                                // Fiyatı TL'ye çevir
+                                                $productCurrency = $product['currency'] ?? 'TRY';
+                                                if ($productCurrency !== 'TRY') {
+                                                    $displayPrice = \App\Helpers\CurrencyHelper::convert($product['price'], $productCurrency, 'TRY');
+                                                    $displayComparePrice = !empty($product['compare_price']) ? \App\Helpers\CurrencyHelper::convert($product['compare_price'], $productCurrency, 'TRY') : 0;
+                                                } else {
+                                                    $displayPrice = $product['price'];
+                                                    $displayComparePrice = $product['compare_price'] ?? 0;
+                                                }
+                                                $currencySymbol = '₺';
+                                            ?>
+                                            <strong style="color: #ff6b35; font-size: 1.3rem;"><?= number_format($displayPrice, 2, ',', '.') ?> <?= $currencySymbol ?></strong>
+                                            <?php if ($displayComparePrice > $displayPrice): ?>
+                                                <small class="text-muted text-decoration-line-through ms-2"><?= number_format($displayComparePrice, 2, ',', '.') ?> <?= $currencySymbol ?></small>
                                             <?php endif; ?>
                                         </div>
                                         <div class="vendor-info mb-3">
@@ -1679,15 +1691,118 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Add to cart functionality
-        document.addEventListener('click', function(e) {
-            if (e.target.matches('button.add-to-cart') || e.target.closest('button.add-to-cart')) {
-                e.preventDefault();
-                const button = e.target.matches('button.add-to-cart') ? e.target : e.target.closest('button.add-to-cart');
-                const productId = button.dataset.productId;
-                alert('Ürün sepete eklendi! Ürün ID: ' + productId);
-            }
-        });
+        // Add to cart functionality - Sadece bu sayfada tanımlı değilse ekle
+        if (!window.cartEventListenerAdded) {
+            window.cartEventListenerAdded = true;
+            
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('button.add-to-cart') || e.target.closest('button.add-to-cart')) {
+                    e.preventDefault();
+                    e.stopPropagation(); // Diğer event listener'ları durdur
+                    
+                    const button = e.target.matches('button.add-to-cart') ? e.target : e.target.closest('button.add-to-cart');
+                    
+                    // Buton zaten disabled ise işlemi durdur
+                    if (button.disabled || button.dataset.processing === 'true') {
+                        return;
+                    }
+                    
+                    const productId = button.dataset.productId;
+                    
+                    // Disable button temporarily
+                    button.disabled = true;
+                    button.dataset.processing = 'true';
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Ekleniyor...';
+                    
+                    // Add to cart via AJAX
+                    fetch('/cart/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
+                        body: JSON.stringify({
+                            product_id: productId,
+                            quantity: 1
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update cart count - multiple selectors to ensure we find it
+                            const cartCount = document.querySelector('#cartCount');
+                            const cartBadge = document.querySelector('.cart-badge');
+                            const cartCountElement = cartCount || cartBadge;
+                            
+                            if (cartCountElement && data.cart_count !== undefined) {
+                                cartCountElement.textContent = data.cart_count;
+                                cartCountElement.style.display = data.cart_count > 0 ? 'block' : 'none';
+                            }
+                            
+                            // Also update any other cart count elements
+                            const allCartCounts = document.querySelectorAll('[id="cartCount"], .cart-badge, [data-cart-count]');
+                            allCartCounts.forEach(element => {
+                                element.textContent = data.cart_count || 0;
+                                if (element.style) {
+                                    element.style.display = (data.cart_count > 0) ? 'block' : 'none';
+                                }
+                            });
+                            
+                            // Show success message
+                            showNotification('Ürün sepete eklendi!', 'success');
+                            
+                            // Reset button with success state
+                            button.innerHTML = '<i class="bi bi-check-circle me-2"></i>Sepete Eklendi';
+                            button.classList.remove('btn-outline-success');
+                            button.classList.add('btn-success');
+                            setTimeout(() => {
+                                button.innerHTML = originalText;
+                                button.classList.remove('btn-success');
+                                button.classList.add('btn-outline-success');
+                                button.disabled = false;
+                                button.dataset.processing = 'false';
+                            }, 2000);
+                        } else {
+                            showNotification('Hata: ' + data.message, 'error');
+                            button.innerHTML = originalText;
+                            button.disabled = false;
+                            button.dataset.processing = 'false';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('Bir hata oluştu', 'error');
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                        button.dataset.processing = 'false';
+                    });
+                }
+            });
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+            notification.style.cssText = `
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 300px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
         
         // Mega Menu JavaScript
         document.addEventListener('DOMContentLoaded', function() {
@@ -1776,4 +1891,28 @@
             });
         });
     </script>
+
+    <style>
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    </style>
 @endsection

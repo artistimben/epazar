@@ -10,6 +10,8 @@ class ProductAttribute extends Model
 {
     use HasFactory;
 
+    protected $connection = 'products_db';
+
     protected $fillable = [
         'product_id',
         'category_attribute_id',

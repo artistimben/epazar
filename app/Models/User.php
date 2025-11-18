@@ -17,12 +17,18 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    protected $connection = 'users_db';
+    
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
         'name',
         'email',
         'password',
         'phone',
         'role',
+        'is_active',
         'status',
         'total_spent',
         'total_orders',
@@ -34,8 +40,9 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'is_active' => 'boolean',
         'total_spent' => 'decimal:2',
-        'rating' => 'decimal:2',
+        'rating' => 'float',
         'address' => 'array',
         'preferences' => 'array',
         'created_at' => 'datetime',

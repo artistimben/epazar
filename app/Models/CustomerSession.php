@@ -10,6 +10,8 @@ class CustomerSession extends Model
 {
     use HasFactory;
 
+    protected $connection = 'users_db';
+
     protected $fillable = [
         'user_id',
         'session_id',

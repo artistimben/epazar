@@ -157,20 +157,35 @@
                             <td><?php echo e($user->phone ?? '-'); ?></td>
                             <td><?php echo e($user->created_at ? \Carbon\Carbon::parse($user->created_at)->format('d.m.Y H:i') : '-'); ?></td>
                             <td>
-                                <span class="badge bg-<?php echo e($user->is_active ? 'success' : 'danger'); ?>">
-                                    <?php echo e($user->is_active ? 'Aktif' : 'Pasif'); ?>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" 
+                                           id="userStatus<?php echo e($user->id); ?>" 
+                                           <?php echo e($user->is_active ? 'checked' : ''); ?>
 
-                                </span>
+                                           onchange="toggleUserStatus('<?php echo e($user->id); ?>')">
+                                    <label class="form-check-label" for="userStatus<?php echo e($user->id); ?>">
+                                        <span class="badge bg-<?php echo e($user->is_active ? 'success' : 'danger'); ?>">
+                                            <?php echo e($user->is_active ? 'Aktif' : 'Pasif'); ?>
+
+                                        </span>
+                                    </label>
+                                </div>
                             </td>
                             <td>
                                 <div class="btn-group" role="group">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="viewUser(<?php echo e($user->id); ?>)">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" 
+                                            onclick="viewUser('<?php echo e($user->id); ?>')" 
+                                            title="Görüntüle">
                                         <i class="bi bi-eye"></i>
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="editUser(<?php echo e($user->id); ?>)">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" 
+                                            onclick="editUser('<?php echo e($user->id); ?>')" 
+                                            title="Düzenle">
                                         <i class="bi bi-pencil"></i>
                                     </button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteUser(<?php echo e($user->id); ?>)">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" 
+                                            onclick="deleteUser('<?php echo e($user->id); ?>')" 
+                                            title="Sil">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </div>
@@ -196,23 +211,206 @@
     </div>
 </div>
 
+<!-- View User Modal -->
+<div class="modal fade" id="viewUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Kullanıcı Detayları</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewUserContent">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Yükleniyor...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Kullanıcı Düzenle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editUserForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editUserId">
+                    <div class="mb-3">
+                        <label class="form-label">Ad Soyad</label>
+                        <input type="text" class="form-control" id="editUserName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-posta</label>
+                        <input type="email" class="form-control" id="editUserEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Telefon</label>
+                        <input type="text" class="form-control" id="editUserPhone">
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="editUserActive">
+                        <label class="form-check-label" for="editUserActive">
+                            Aktif
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
+    // CSRF token setup for AJAX requests
+    const csrfToken = '<?php echo e(csrf_token()); ?>';
+    
     function viewUser(id) {
-        alert('Kullanıcı detayları yakında eklenecek. ID: ' + id);
+        const modal = new bootstrap.Modal(document.getElementById('viewUserModal'));
+        modal.show();
+        
+        fetch(`/admin/users/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const user = data.user;
+                    document.getElementById('viewUserContent').innerHTML = `
+                        <table class="table">
+                            <tr><th>ID:</th><td>${user.id}</td></tr>
+                            <tr><th>Ad Soyad:</th><td>${user.name || '-'}</td></tr>
+                            <tr><th>E-posta:</th><td>${user.email}</td></tr>
+                            <tr><th>Telefon:</th><td>${user.phone || '-'}</td></tr>
+                            <tr><th>Rol:</th><td><span class="badge bg-info">${user.role || 'user'}</span></td></tr>
+                            <tr><th>Durum:</th><td><span class="badge bg-${user.is_active ? 'success' : 'danger'}">${user.is_active ? 'Aktif' : 'Pasif'}</span></td></tr>
+                            <tr><th>Kayıt Tarihi:</th><td>${new Date(user.created_at).toLocaleString('tr-TR')}</td></tr>
+                        </table>
+                    `;
+                } else {
+                    document.getElementById('viewUserContent').innerHTML = 
+                        '<div class="alert alert-danger">Kullanıcı bulunamadı</div>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('viewUserContent').innerHTML = 
+                    '<div class="alert alert-danger">Hata oluştu</div>';
+            });
     }
 
     function editUser(id) {
-        alert('Kullanıcı düzenleme yakında eklenecek. ID: ' + id);
+        fetch(`/admin/users/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const user = data.user;
+                    document.getElementById('editUserId').value = user.id;
+                    document.getElementById('editUserName').value = user.name || '';
+                    document.getElementById('editUserEmail').value = user.email;
+                    document.getElementById('editUserPhone').value = user.phone || '';
+                    document.getElementById('editUserActive').checked = user.is_active;
+                    
+                    const modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+                    modal.show();
+                } else {
+                    alert('Kullanıcı bulunamadı');
+                }
+            })
+            .catch(error => {
+                alert('Hata oluştu');
+            });
     }
 
+    document.getElementById('editUserForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const id = document.getElementById('editUserId').value;
+        const formData = {
+            name: document.getElementById('editUserName').value,
+            email: document.getElementById('editUserEmail').value,
+            phone: document.getElementById('editUserPhone').value,
+            is_active: document.getElementById('editUserActive').checked ? 1 : 0
+        };
+        
+        fetch(`/admin/users/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.error || 'Hata oluştu');
+            }
+        })
+        .catch(error => {
+            alert('Güncelleme hatası');
+        });
+    });
+
     function deleteUser(id) {
-        if (confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')) {
-            alert('Kullanıcı silme yakında eklenecek. ID: ' + id);
+        if (!confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')) {
+            return;
         }
+        
+        fetch(`/admin/users/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert(data.error || 'Silme hatası');
+            }
+        })
+        .catch(error => {
+            alert('Silme hatası');
+        });
+    }
+
+    function toggleUserStatus(id) {
+        fetch(`/admin/users/${id}/toggle`, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Refresh to show updated status
+                location.reload();
+            } else {
+                alert(data.error || 'Durum güncellenemedi');
+                // Revert checkbox
+                location.reload();
+            }
+        })
+        .catch(error => {
+            alert('Durum güncellenemedi');
+            location.reload();
+        });
     }
 
     function addUser() {
-        alert('Yeni kullanıcı ekleme yakında eklenecek.');
+        alert('Yeni kullanıcı ekleme özelliği yakında eklenecek.');
     }
 </script>
 <?php $__env->stopSection(); ?>

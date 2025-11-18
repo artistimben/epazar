@@ -10,6 +10,7 @@ class AccountActivityLog extends Model
 {
     use HasFactory;
 
+    protected $connection = 'users_db';
     protected $table = 'account_activity_log';
 
     protected $fillable = [

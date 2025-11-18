@@ -5,22 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') - Boztech Müşteri Paneli</title>
+    
+    <!-- Merkezi Tema Sistemi -->
+    @include('partials.theme-variables')
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --trendyol-primary: #f27a1a;
-            --trendyol-dark: #e55a00;
-            --trendyol-light: #fff8f3;
-            --trendyol-gray: #f5f5f5;
-            --trendyol-border: #e0e0e0;
-            --trendyol-text: #333333;
-            --trendyol-text-light: #666666;
-            --trendyol-success: #00c851;
-            --trendyol-warning: #ffbb33;
-            --trendyol-danger: #ff4444;
-            --trendyol-info: #33b5e5;
+            --brand-primary: var(--theme-primary);
+            --brand-dark: var(--theme-primary);
+            --brand-light: var(--theme-primary-light);
+            --brand-gray: #f5f5f5;
+            --brand-border: #e0e0e0;
+            --brand-text: #333333;
+            --brand-text-light: #666666;
+            --brand-success: var(--theme-success);
+            --brand-warning: var(--theme-warning);
+            --brand-danger: var(--theme-danger);
+            --brand-info: var(--theme-accent);
         }
         
         * {
@@ -32,14 +36,14 @@
             background-color: #fafafa;
             margin: 0;
             padding: 0;
-            color: var(--trendyol-text);
+            color: var(--brand-text);
             line-height: 1.6;
         }
         
         /* Header */
         .header {
             background: #ffffff;
-            border-bottom: 1px solid var(--trendyol-border);
+            border-bottom: 1px solid var(--brand-border);
             position: sticky;
             top: 0;
             z-index: 1000;
@@ -59,12 +63,12 @@
             align-items: center;
             font-size: 20px;
             font-weight: 700;
-            color: var(--trendyol-primary);
+            color: var(--brand-primary);
             text-decoration: none;
         }
         
         .logo:hover {
-            color: var(--trendyol-dark);
+            color: var(--brand-dark);
             text-decoration: none;
         }
         
@@ -85,14 +89,14 @@
             gap: 8px;
             padding: 8px 12px;
             border-radius: 8px;
-            background: var(--trendyol-light);
-            color: var(--trendyol-text);
+            background: var(--brand-light);
+            color: var(--brand-text);
             text-decoration: none;
             transition: all 0.2s ease;
         }
         
         .user-info:hover {
-            background: var(--trendyol-primary);
+            background: var(--brand-primary);
             color: white;
             text-decoration: none;
         }
@@ -100,19 +104,110 @@
         /* Layout */
         .layout-container {
             display: flex;
+            flex-direction: column;
             min-height: calc(100vh - 64px);
+            position: relative;
+            overflow: visible;
         }
         
-        /* Sidebar */
-        .sidebar {
-            width: 260px;
+        /* Top Navigation Menu */
+        .top-nav {
             background: #ffffff;
-            border-right: 1px solid var(--trendyol-border);
+            border-bottom: 1px solid var(--brand-border);
+            padding: 0;
+            overflow-x: auto;
+            overflow-y: visible;
             position: sticky;
             top: 64px;
-            height: calc(100vh - 64px);
-            overflow-y: auto;
-            padding: 16px 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        .top-nav-container {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 0 24px;
+            min-width: max-content;
+            overflow: visible;
+        }
+        
+        .top-nav-section {
+            position: relative;
+            z-index: 1001;
+        }
+        
+        .top-nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--brand-text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 12px 16px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .top-nav-section-title:hover {
+            color: var(--brand-primary);
+        }
+        
+        .top-nav-dropdown {
+            position: fixed;
+            background: white;
+            border: 1px solid var(--brand-border);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-width: 200px;
+            padding: 8px 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            z-index: 10002;
+            pointer-events: none;
+        }
+        
+        .top-nav-section:hover .top-nav-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        
+        .top-nav-item {
+            display: block;
+            padding: 10px 20px;
+            color: var(--brand-text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        
+        .top-nav-item:hover {
+            background: var(--brand-light);
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+        
+        .top-nav-item.active {
+            background: var(--brand-light);
+            color: var(--brand-primary);
+            font-weight: 600;
+        }
+        
+        .top-nav-item i {
+            width: 20px;
+            margin-right: 8px;
+            text-align: center;
+        }
+        
+        /* Sidebar - Hidden on desktop, shown on mobile */
+        .sidebar {
+            display: none;
         }
         
         .sidebar-section {
@@ -122,7 +217,7 @@
         .sidebar-title {
             font-size: 12px;
             font-weight: 600;
-            color: var(--trendyol-text-light);
+            color: var(--brand-text-light);
             text-transform: uppercase;
             letter-spacing: 0.5px;
             padding: 0 20px 8px;
@@ -132,7 +227,7 @@
         .sidebar-item {
             display: block;
             padding: 12px 20px;
-            color: var(--trendyol-text);
+            color: var(--brand-text);
             text-decoration: none;
             font-weight: 500;
             font-size: 14px;
@@ -142,15 +237,15 @@
         }
         
         .sidebar-item:hover {
-            background: var(--trendyol-light);
-            color: var(--trendyol-primary);
+            background: var(--brand-light);
+            color: var(--brand-primary);
             text-decoration: none;
         }
         
         .sidebar-item.active {
-            background: var(--trendyol-light);
-            color: var(--trendyol-primary);
-            border-left-color: var(--trendyol-primary);
+            background: var(--brand-light);
+            color: var(--brand-primary);
+            border-left-color: var(--brand-primary);
             font-weight: 600;
         }
         
@@ -166,6 +261,9 @@
             padding: 24px;
             background: #fafafa;
             min-height: calc(100vh - 64px);
+            width: 100%;
+            position: relative;
+            z-index: 1;
         }
         
         .page-header {
@@ -175,20 +273,20 @@
         .page-title {
             font-size: 28px;
             font-weight: 700;
-            color: var(--trendyol-text);
+            color: var(--brand-text);
             margin: 0 0 8px 0;
         }
         
         .page-subtitle {
             font-size: 16px;
-            color: var(--trendyol-text-light);
+            color: var(--brand-text-light);
             margin: 0;
         }
         
         /* Cards */
         .card {
             background: #ffffff;
-            border: 1px solid var(--trendyol-border);
+            border: 1px solid var(--brand-border);
             border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
             transition: all 0.2s ease;
@@ -200,7 +298,7 @@
         
         .card-header {
             padding: 20px 24px;
-            border-bottom: 1px solid var(--trendyol-border);
+            border-bottom: 1px solid var(--brand-border);
             background: #ffffff;
             border-radius: 12px 12px 0 0;
         }
@@ -210,9 +308,9 @@
         }
         
         /* Buttons */
-        .btn-trendyol {
-            background: var(--trendyol-primary);
-            border: 1px solid var(--trendyol-primary);
+        .btn-brand {
+            background: var(--brand-primary);
+            border: 1px solid var(--brand-primary);
             color: white;
             padding: 10px 20px;
             border-radius: 8px;
@@ -225,18 +323,18 @@
             gap: 8px;
         }
         
-        .btn-trendyol:hover {
-            background: var(--trendyol-dark);
-            border-color: var(--trendyol-dark);
+        .btn-brand:hover {
+            background: var(--brand-dark);
+            border-color: var(--brand-dark);
             color: white;
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(242, 122, 26, 0.3);
         }
         
-        .btn-outline-trendyol {
+        .btn-outline-brand {
             background: transparent;
-            border: 1px solid var(--trendyol-primary);
-            color: var(--trendyol-primary);
+            border: 1px solid var(--brand-primary);
+            color: var(--brand-primary);
             padding: 10px 20px;
             border-radius: 8px;
             font-weight: 500;
@@ -248,8 +346,8 @@
             gap: 8px;
         }
         
-        .btn-outline-trendyol:hover {
-            background: var(--trendyol-primary);
+        .btn-outline-brand:hover {
+            background: var(--brand-primary);
             color: white;
             text-decoration: none;
         }
@@ -285,13 +383,23 @@
         
         /* Responsive */
         @media (max-width: 768px) {
+            .top-nav {
+                display: none;
+            }
+            
             .sidebar {
+                display: block;
                 width: 100%;
                 position: fixed;
                 top: 64px;
                 left: -100%;
                 z-index: 999;
                 transition: left 0.3s ease;
+                background: white;
+                border-right: 1px solid var(--brand-border);
+                height: calc(100vh - 64px);
+                overflow-y: auto;
+                padding: 16px 0;
             }
             
             .sidebar.open {
@@ -313,7 +421,7 @@
             background: none;
             border: none;
             font-size: 20px;
-            color: var(--trendyol-text);
+            color: var(--brand-text);
             padding: 8px;
             border-radius: 4px;
         }
@@ -382,12 +490,143 @@
         </div>
     </header>
 
+    <!-- Top Navigation Menu -->
+    <nav class="top-nav">
+        <div class="top-nav-container">
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Hesabım</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.dashboard') }}" class="top-nav-item {{ request()->routeIs('customer.dashboard') ? 'active' : '' }}">
+                        <i class="bi bi-speedometer2"></i>Dashboard
+                    </a>
+                    <a href="{{ route('customer.orders') }}" class="top-nav-item {{ request()->routeIs('customer.orders') ? 'active' : '' }}">
+                        <i class="bi bi-bag-check"></i>Siparişlerim
+                    </a>
+                    <a href="{{ route('customer.profile') }}" class="top-nav-item {{ request()->routeIs('customer.profile') ? 'active' : '' }}">
+                        <i class="bi bi-person"></i>Profilim
+                    </a>
+                    <a href="{{ route('customer.addresses') }}" class="top-nav-item {{ request()->routeIs('customer.addresses') ? 'active' : '' }}">
+                        <i class="bi bi-geo-alt"></i>Adreslerim
+                    </a>
+                </div>
+            </div>
+
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Ödeme & Finans</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.credit-cards') }}" class="top-nav-item {{ request()->routeIs('customer.credit-cards') ? 'active' : '' }}">
+                        <i class="bi bi-credit-card"></i>Kredi Kartlarım
+                    </a>
+                    <a href="{{ route('customer.credits') }}" class="top-nav-item {{ request()->routeIs('customer.credits') ? 'active' : '' }}">
+                        <i class="bi bi-wallet2"></i>Kredi Bakiyem
+                    </a>
+                    <a href="{{ route('customer.coupons') }}" class="top-nav-item {{ request()->routeIs('customer.coupons') ? 'active' : '' }}">
+                        <i class="bi bi-ticket-perforated"></i>Kuponlarım
+                    </a>
+                    <a href="{{ route('customer.payment-history') }}" class="top-nav-item {{ request()->routeIs('customer.payment-history') ? 'active' : '' }}">
+                        <i class="bi bi-receipt"></i>Ödeme Geçmişi
+                    </a>
+                </div>
+            </div>
+
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Siparişler</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.reorder') }}" class="top-nav-item {{ request()->routeIs('customer.reorder') ? 'active' : '' }}">
+                        <i class="bi bi-arrow-repeat"></i>Tekrar Sipariş
+                    </a>
+                    <a href="{{ route('customer.order-history') }}" class="top-nav-item {{ request()->routeIs('customer.order-history') ? 'active' : '' }}">
+                        <i class="bi bi-clock-history"></i>Sipariş Geçmişi
+                    </a>
+                    <a href="{{ route('customer.returns') }}" class="top-nav-item {{ request()->routeIs('customer.returns') ? 'active' : '' }}">
+                        <i class="bi bi-arrow-return-left"></i>İptal/İade
+                    </a>
+                </div>
+            </div>
+
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Alışveriş</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.favorites') }}" class="top-nav-item {{ request()->routeIs('customer.favorites') ? 'active' : '' }}">
+                        <i class="bi bi-heart"></i>Favorilerim
+                    </a>
+                </div>
+            </div>
+
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Güvenlik</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.password') }}" class="top-nav-item {{ request()->routeIs('customer.password') ? 'active' : '' }}">
+                        <i class="bi bi-key"></i>Şifre Değiştir
+                    </a>
+                    <a href="{{ route('customer.sessions') }}" class="top-nav-item {{ request()->routeIs('customer.sessions') ? 'active' : '' }}">
+                        <i class="bi bi-device-hdd"></i>Oturumlarım
+                    </a>
+                    <a href="{{ route('customer.activity') }}" class="top-nav-item {{ request()->routeIs('customer.activity') ? 'active' : '' }}">
+                        <i class="bi bi-list-check"></i>Hesap Geçmişi
+                    </a>
+                </div>
+            </div>
+
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Puan & Ödül</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.elite') }}" class="top-nav-item {{ request()->routeIs('customer.elite') ? 'active' : '' }}">
+                        <i class="bi bi-trophy"></i>Elite Üyelik
+                    </a>
+                    <a href="{{ route('customer.points-history') }}" class="top-nav-item {{ request()->routeIs('customer.points-history') ? 'active' : '' }}">
+                        <i class="bi bi-star"></i>Puan Geçmişi
+                    </a>
+                    <a href="{{ route('customer.lottery') }}" class="top-nav-item {{ request()->routeIs('customer.lottery') ? 'active' : '' }}">
+                        <i class="bi bi-gift"></i>Çekilişler
+                    </a>
+                </div>
+            </div>
+
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Sosyal</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.follows') }}" class="top-nav-item {{ request()->routeIs('customer.follows') ? 'active' : '' }}">
+                        <i class="bi bi-shop"></i>Takip Ettiklerim
+                    </a>
+                    <a href="{{ route('customer.reviews') }}" class="top-nav-item {{ request()->routeIs('customer.reviews') ? 'active' : '' }}">
+                        <i class="bi bi-star"></i>Değerlendirmelerim
+                    </a>
+                </div>
+            </div>
+
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Destek</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.notifications') }}" class="top-nav-item {{ request()->routeIs('customer.notifications') ? 'active' : '' }}">
+                        <i class="bi bi-bell"></i>Bildirimler
+                    </a>
+                    <a href="{{ route('customer.announcements') }}" class="top-nav-item {{ request()->routeIs('customer.announcements') ? 'active' : '' }}">
+                        <i class="bi bi-megaphone"></i>Duyurular
+                    </a>
+                    <a href="{{ route('customer.help') }}" class="top-nav-item {{ request()->routeIs('customer.help') ? 'active' : '' }}">
+                        <i class="bi bi-question-circle"></i>Yardım Merkezi
+                    </a>
+                </div>
+            </div>
+
+            <div class="top-nav-section">
+                <div class="top-nav-section-title">Analitik</div>
+                <div class="top-nav-dropdown">
+                    <a href="{{ route('customer.statistics') }}" class="top-nav-item {{ request()->routeIs('customer.statistics') ? 'active' : '' }}">
+                        <i class="bi bi-graph-up"></i>İstatistiklerim
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
     <!-- Layout Container -->
     <div class="layout-container">
         <!-- Sidebar Overlay for Mobile -->
         <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
         
-        <!-- Sidebar -->
+        <!-- Sidebar (Mobile Only) -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-section">
                 <div class="sidebar-title">Hesabım</div>
@@ -581,6 +820,22 @@
             sidebar.classList.remove('open');
             overlay.classList.remove('show');
         }
+        
+        // Position dropdown menus correctly
+        document.addEventListener('DOMContentLoaded', function() {
+            const navSections = document.querySelectorAll('.top-nav-section');
+            
+            navSections.forEach(function(section) {
+                const dropdown = section.querySelector('.top-nav-dropdown');
+                if (!dropdown) return;
+                
+                section.addEventListener('mouseenter', function() {
+                    const rect = section.getBoundingClientRect();
+                    dropdown.style.top = (rect.bottom + window.scrollY) + 'px';
+                    dropdown.style.left = rect.left + 'px';
+                });
+            });
+        });
         
         // Close sidebar when clicking outside on mobile
         document.addEventListener('click', function(event) {

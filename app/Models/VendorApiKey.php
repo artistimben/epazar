@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class VendorApiKey extends Model
 {
+    protected $connection = 'integrations_db';
+
     protected $fillable = [
         'vendor_id',
         'api_key',

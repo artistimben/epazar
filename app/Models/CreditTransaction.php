@@ -10,6 +10,8 @@ class CreditTransaction extends Model
 {
     use HasFactory;
 
+    protected $connection = 'analytics_db';
+
     protected $fillable = [
         'user_id',
         'type',

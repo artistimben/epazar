@@ -10,6 +10,8 @@ class Cancellation extends Model
 {
     use HasFactory;
 
+    protected $connection = 'orders_db';
+
     protected $fillable = [
         'order_id',
         'vendor_id',

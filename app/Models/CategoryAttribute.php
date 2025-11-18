@@ -11,6 +11,8 @@ class CategoryAttribute extends Model
 {
     use HasFactory;
 
+    protected $connection = 'catalog_db';
+
     protected $fillable = [
         'category_id',
         'name',
@@ -23,7 +25,9 @@ class CategoryAttribute extends Model
         'is_filterable',
         'is_searchable',
         'sort_order',
-        'is_active'
+        'is_active',
+        'marketplace',
+        'label'
     ];
 
     protected $casts = [

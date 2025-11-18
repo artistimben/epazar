@@ -2,52 +2,64 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * OrderItem Model
- * 
- * Represents items in an order
- */
 class OrderItem extends Model
 {
+    use HasFactory, HasUuids;
+
+    protected $connection = 'orders_db';
+    protected $table = 'order_items';
+
     protected $fillable = [
         'order_id',
         'product_id',
         'vendor_id',
-        'quantity',
+        'product_name',
+        'product_sku',
+        'product_image',
+        'product_attributes',
         'price',
-        'total'
+        'quantity',
+        'tax_rate',
+        'tax_amount',
+        'discount_amount',
+        'total',
+        'status',
+        'is_returnable',
+        'return_deadline',
     ];
 
     protected $casts = [
-        'quantity' => 'integer',
+        'product_attributes' => 'array',
         'price' => 'decimal:2',
-        'total' => 'decimal:2'
+        'tax_rate' => 'decimal:2',
+        'tax_amount' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'total' => 'decimal:2',
+        'is_returnable' => 'boolean',
+        'return_deadline' => 'datetime',
     ];
 
-    /**
-     * Get the order that owns the order item
-     */
-    public function order(): BelongsTo
+    // İlişkiler
+    public function order()
     {
         return $this->belongsTo(Order::class);
     }
 
-    /**
-     * Get the product that owns the order item
-     */
-    public function product(): BelongsTo
+    // Helper methods
+    public function canBeReturned()
     {
-        return $this->belongsTo(Product::class);
-    }
+        if (!$this->is_returnable) {
+            return false;
+        }
 
-    /**
-     * Get the vendor that owns the order item
-     */
-    public function vendor(): BelongsTo
-    {
-        return $this->belongsTo(Vendor::class);
+        if ($this->return_deadline && now()->isAfter($this->return_deadline)) {
+            return false;
+        }
+
+        return in_array($this->status, ['delivered']);
     }
 }

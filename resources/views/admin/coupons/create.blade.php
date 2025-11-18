@@ -123,7 +123,7 @@
                         <a href="{{ route('admin.coupons.index') }}" class="btn btn-secondary">
                             <i class="bi bi-arrow-left me-2"></i>Geri Dön
                         </a>
-                        <button type="submit" class="btn btn-trendyol">
+                        <button type="submit" class="btn btn-brand">
                             <i class="bi bi-check-lg me-2"></i>Kupon Oluştur
                         </button>
                     </div>

@@ -6,481 +6,7 @@
 
 @section('styles')
     <style>
-        :root {
-            --alibaba-orange: #FF6A00;
-            --alibaba-dark-orange: #E55A00;
-            --alibaba-blue: #1890FF;
-            --alibaba-dark-blue: #096DD9;
-            --alibaba-gray: #F5F5F5;
-            --alibaba-dark-gray: #262626;
-            --alibaba-text: #333333;
-            --alibaba-light-gray: #FAFAFA;
-            --alibaba-border: #E8E8E8;
-            
-            /* Yeni renk paleti */
-            --primary-purple: #8B5CF6;
-            --primary-orange: #F97316;
-            --primary-blue: #3B82F6;
-            --primary-green: #10B981;
-            --primary-pink: #EC4899;
-            --dark-bg: #1F2937;
-            --light-bg: #F9FAFB;
-            --border-color: #E5E7EB;
-            --text-primary: #111827;
-            --text-secondary: #6B7280;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--alibaba-light-gray);
-            color: var(--alibaba-text);
-            margin: 0;
-            padding: 0;
-        }
-        
-        /* Top Utility Bar */
-        .top-utility-bar {
-            background-color: #2D2D2D;
-            color: #B0B0B0;
-            padding: 8px 0;
-            font-size: 12px;
-        }
-        
-        .utility-links, .utility-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .utility-link {
-            color: white;
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-        
-        .utility-link:hover {
-            color: var(--primary-orange);
-        }
-        
-        .utility-link.premium {
-            color: var(--primary-orange);
-            font-weight: 600;
-        }
-        
-        .divider {
-            color: #6B7280;
-        }
-        
-        /* Main Header */
-        .main-header {
-            background: white;
-            border-bottom: 1px solid #E8E8E8;
-            padding: 15px 0;
-        }
-        
-        .logo-section {
-            display: flex;
-            align-items: center;
-        }
-        
-        .logo {
-            text-decoration: none;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .logo i {
-            font-size: 32px;
-            color: var(--primary-purple);
-        }
-        
-        .logo-text {
-            font-size: 32px;
-            font-weight: 700;
-            color: #333333;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            letter-spacing: -1px;
-        }
-        
-        .logo-tagline {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-left: 4px;
-        }
-        
-        /* Search Section */
-        .search-section {
-            display: flex;
-            justify-content: center;
-        }
-        
-        .search-form {
-            width: 100%;
-            max-width: 600px;
-        }
-        
-        .search-input-group {
-            position: relative;
-            display: flex;
-        }
-        
-        .search-input {
-            flex: 1;
-            padding: 12px 16px;
-            border: 1px solid #E0E0E0;
-            border-radius: 8px 0 0 8px;
-            font-size: 14px;
-            outline: none;
-            background-color: #F8F8F8;
-            transition: all 0.3s ease;
-        }
-        
-        .search-input:focus {
-            border-color: #FF6A00;
-            background-color: white;
-        }
-        
-        .search-btn {
-            background: #FF6A00;
-            border: 1px solid #FF6A00;
-            border-radius: 0 8px 8px 0;
-            color: white;
-            padding: 12px 20px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-        
-        .search-btn:hover {
-            background: #E55A00;
-            border-color: var(--primary-orange);
-        }
-        
-        /* User Actions */
-        .user-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 24px;
-        }
-        
-        .action-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            transition: color 0.3s ease;
-            flex-direction: column;
-            padding: 8px 4px;
-            position: relative;
-        }
-        
-        .account-item {
-            flex-direction: row;
-            padding: 8px 12px;
-            background: #F8F8F8;
-            border-radius: 8px;
-            border: 1px solid #E0E0E0;
-        }
-        
-        .action-item:hover {
-            color: #FF6A00;
-        }
-        
-        .action-item i {
-            font-size: 20px;
-            color: #333333;
-            transition: color 0.3s ease;
-        }
-        
-        .action-item:hover i {
-            color: #FF6A00;
-        }
-        
-        .action-text {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .action-label {
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-        
-        .user-name {
-            font-size: 11px;
-            color: #666;
-            font-weight: 500;
-        }
-        
-        .dropdown-arrow {
-            font-size: 10px;
-            color: #666;
-            margin-left: 4px;
-        }
-        
-        /* Account Dropdown */
-        .account-item {
-            position: relative;
-        }
-        
-        .account-dropdown {
-            position: absolute;
-            top: 100%;
-            right: 0;
-            background: white;
-            border: 1px solid #E0E0E0;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            min-width: 280px;
-            z-index: 1000;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-10px);
-            transition: all 0.3s ease;
-            margin-top: 8px;
-        }
-        
-        .account-dropdown::before {
-            content: '';
-            position: absolute;
-            top: -8px;
-            right: 20px;
-            width: 0;
-            height: 0;
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            border-bottom: 8px solid white;
-        }
-        
-        .account-item:hover .account-dropdown {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-        
-        .dropdown-section {
-            padding: 12px 0;
-        }
-        
-        .premium-banner {
-            background: linear-gradient(135deg, #FF6A00, #FF8C42);
-            color: white;
-            padding: 8px 16px;
-            margin: -12px -1px 12px -1px;
-            border-radius: 8px 8px 0 0;
-            font-size: 12px;
-            font-weight: 600;
-        }
-        
-        .premium-benefit {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            background: #F8F9FA;
-            margin: 0 -1px;
-            font-size: 13px;
-            color: #333;
-        }
-        
-        .premium-benefit i {
-            color: #FF6A00;
-            font-size: 16px;
-        }
-        
-        .dropdown-divider {
-            height: 1px;
-            background: #E0E0E0;
-            margin: 8px 0;
-        }
-        
-        .dropdown-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 16px;
-            color: #333;
-            text-decoration: none;
-            font-size: 14px;
-            transition: background-color 0.2s ease;
-        }
-        
-        .dropdown-link:hover {
-            background: #F8F9FA;
-            color: #FF6A00;
-        }
-        
-        .dropdown-link i {
-            font-size: 16px;
-            color: #666;
-            width: 16px;
-        }
-        
-        .dropdown-link:hover i {
-            color: #FF6A00;
-        }
-        
-        .logout-link {
-            color: #DC3545 !important;
-        }
-        
-        .logout-link:hover {
-            background: #FFF5F5;
-            color: #DC3545 !important;
-        }
-        
-        .vendor-login {
-            color: #FF6A00 !important;
-        }
-        
-        .vendor-login:hover {
-            background: #FFF8F5;
-            color: #FF6A00 !important;
-        }
-        
-        .location-link, .account-link {
-            font-size: 12px;
-            color: var(--primary-purple);
-            text-decoration: none;
-        }
-        
-        .account-links {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        
-        .cart-badge {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: var(--primary-orange);
-            color: white;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            font-size: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        
-        /* Top Menu Strip */
-        .top-menu-strip {
-            background: white;
-            border-bottom: 1px solid var(--border-color);
-            padding: 15px 0;
-        }
-        
-        .menu-items {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-        }
-        
-        .menu-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-            text-decoration: none;
-            color: inherit;
-            cursor: pointer;
-            transition: transform 0.3s ease;
-        }
-        
-        .menu-item:hover {
-            transform: translateY(-2px);
-        }
-        
-        .menu-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 20px;
-            background: linear-gradient(135deg, #8B5CF6, #EC4899);
-        }
-        
-        .menu-text {
-            font-size: 11px;
-            color: var(--text-primary);
-            text-align: center;
-            font-weight: 500;
-        }
-        
-        .menu-badge {
-            font-size: 8px;
-            color: white;
-            padding: 2px 6px;
-            border-radius: 8px;
-            font-weight: 600;
-        }
-        
-        /* Subcategory Modal Styles */
-        .subcategory-modal {
-            animation: slideDown 0.3s ease;
-        }
-        
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateX(-50%) translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(-50%) translateY(0);
-            }
-        }
-        
-        .subcategory-grid::-webkit-scrollbar {
-            width: 6px;
-        }
-        
-        .subcategory-grid::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-        
-        .subcategory-grid::-webkit-scrollbar-thumb {
-            background: var(--primary-purple);
-            border-radius: 10px;
-        }
-        
-        .subcategory-grid::-webkit-scrollbar-thumb:hover {
-            background: #7c3aed;
-        }
-        
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .utility-links, .utility-right {
-                display: none;
-            }
-            
-            .user-actions {
-                gap: 10px;
-            }
-            
-            .location-text, .account-text {
-                display: none;
-            }
-            
-            .menu-items {
-                overflow-x: auto;
-                gap: 15px;
-            }
-            
-            .menu-item {
-                min-width: 60px;
-            }
-        }
+        /* Ana Sayfa Özel Stilleri */
         
         .navbar {
             background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%) !important;
@@ -684,16 +210,249 @@
             border-radius: 2px;
         }
         
-        .footer {
-            background: transparent;
+        /* Footer Styles */
+        .footer-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-brand-title {
             color: white;
-            padding: 0;
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-brand-subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .footer-copyright {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.85rem;
+            margin-bottom: 0;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 3rem 0 2rem;
         }
         
-        .footer h5 {
-            color: var(--alibaba-orange);
+        .footer-section-title {
+            color: #ff6b35;
             font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: #ff6b35;
+            transform: translateX(5px);
+        }
+
+        /* Social Links Grid */
+        .social-links-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .social-link-grid {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-link-grid:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* App Download Buttons */
+        .app-download-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .app-download-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .app-download-btn i {
+            font-size: 1.75rem;
+        }
+
+        .app-download-text {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .app-download-title {
+            font-size: 0.65rem;
+            opacity: 0.8;
+            text-transform: uppercase;
+        }
+
+        .app-download-subtitle {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .app-download-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Support Box */
+        .support-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .support-title {
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .support-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            width: 100%;
             margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .support-btn:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .support-or {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .support-call {
+            color: white;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .support-phone {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .support-phone:hover {
+            color: #ff6b35;
+        }
+
+        .whatsapp-btn {
+            background: #25d366;
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-btn:hover {
+            background: #20ba5a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4);
+        }
+
+        .support-ethics {
+            color: white;
+            font-size: 0.85rem;
+            text-decoration: underline;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .support-ethics:hover {
+            color: #ff6b35;
+        }
+
+        @media (max-width: 768px) {
+            .footer {
+                padding: 2rem 0 1.5rem;
+            }
+
+            .footer-section-title {
+                font-size: 0.9rem;
+            }
+
+            .social-links-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .support-box {
+                padding: 1.5rem;
+            }
         }
         
         .container {
@@ -805,325 +564,486 @@
 @endsection
 
 @section('content')
-    <!-- Top Utility Bar -->
-    <div class="top-utility-bar">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <div class="utility-links">
-                        <a href="#" class="utility-link">İndirim Kuponlarım</a>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link">Ticaret'te Satış Yap</a>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link">Hakkımızda</a>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link">Yardım & Destek</a>
-                    </div>
-                </div>
-                <div class="col-md-6 text-end">
-                    <div class="utility-right">
-                        <a href="#" class="utility-link premium">Ticaret Premium</a>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link">Müşteri Hizmetleri</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- Ana Sayfa İçeriği -->
 
-    <!-- Main Header -->
-    <header class="main-header">
+    <!-- Featured Products - Modern Design -->
+    <style>
+        .modern-product-card {
+            position: relative;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #f0f0f0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .modern-product-card:hover {
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+            transform: translateY(-4px);
+            border-color: #ff6b35;
+        }
+        .product-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 100%;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+        .product-image-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .modern-product-card:hover .product-image-wrapper img {
+            transform: scale(1.08);
+        }
+        .product-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--theme-primary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            z-index: 2;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .product-discount-badge {
+            background: var(--theme-warning);
+        }
+        .product-actions {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 2;
+        }
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            font-size: 0.8rem;
+        }
+        .action-btn:hover {
+            background: #ff6b35;
+            color: white;
+            transform: scale(1.1);
+        }
+        .action-btn.active {
+            background: #ff6b35;
+            color: white;
+        }
+        .product-info {
+            padding: 12px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .product-category {
+            color: #999;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+        .product-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #2d3436;
+            margin-bottom: 6px;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 2.1em;
+        }
+        .product-title:hover {
+            color: #ff6b35;
+        }
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 8px;
+            font-size: 0.7rem;
+        }
+        .product-rating .stars {
+            color: #ffc107;
+            display: flex;
+            gap: 1px;
+        }
+        .product-rating .count {
+            color: #999;
+            font-size: 0.65rem;
+        }
+        .product-price-section {
+            margin-top: auto;
+        }
+        .product-price {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ff6b35;
+            margin-bottom: 3px;
+        }
+        .product-old-price {
+            font-size: 0.75rem;
+            color: #999;
+            text-decoration: line-through;
+            margin-right: 6px;
+        }
+        .product-discount {
+            display: inline-block;
+            background: #fff3e0;
+            color: #f57c00;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+        .product-cart-btn {
+            width: 100%;
+            padding: 8px;
+            background: var(--theme-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .product-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+        .product-quick-view {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #667eea;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            white-space: nowrap;
+            z-index: 3;
+        }
+        .modern-product-card:hover .product-quick-view {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .free-shipping-badge {
+            background: #10b981;
+            color: white;
+            font-size: 0.6rem;
+            padding: 3px 8px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding: 0 0.5rem;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d3436;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1;
+            margin: 0;
+        }
+        .section-title::before {
+            content: '';
+            width: 3px;
+            height: 22px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+        }
+        .section-title i {
+            font-size: 1rem;
+            line-height: 1;
+        }
+        .view-all-btn {
+            padding: 6px 16px;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            line-height: 1;
+        }
+        .view-all-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 1.1rem;
+            }
+            .section-title::before {
+                height: 20px;
+                width: 3px;
+            }
+            .section-title i {
+                font-size: 0.9rem;
+            }
+            .view-all-btn {
+                padding: 5px 12px;
+                font-size: 0.7rem;
+            }
+            .section-header {
+                margin-bottom: 0.6rem;
+                padding: 0.6rem 0.5rem 0.4rem 0.5rem;
+            }
+            .product-title {
+                font-size: 0.75rem;
+            }
+            .product-price {
+                font-size: 1rem;
+            }
+            .product-cart-btn {
+                padding: 7px;
+                font-size: 0.7rem;
+            }
+            .product-quick-view {
+                display: none;
+            }
+            .action-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 0.75rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+                margin-bottom: 0.6rem;
+                padding: 0.5rem 0.5rem 0.4rem 0.5rem;
+            }
+            .section-title {
+                font-size: 1rem;
+            }
+            .section-title::before {
+                height: 18px;
+                width: 3px;
+            }
+            .section-title i {
+                font-size: 0.85rem;
+            }
+            .view-all-btn {
+                padding: 4px 12px;
+                font-size: 0.7rem;
+            }
+            .product-category {
+                font-size: 0.6rem;
+            }
+            .product-info {
+                padding: 10px;
+            }
+            .product-price {
+                font-size: 0.95rem;
+            }
+            .free-shipping-badge {
+                font-size: 0.55rem;
+                padding: 2px 6px;
+            }
+            .product-cart-btn {
+                padding: 6px;
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+
+    <section class="py-3" style="background: #f8f9fa;">
         <div class="container">
-            <div class="row align-items-center">
-                <!-- Logo -->
-                <div class="col-lg-2 col-md-3">
-                    <div class="logo-section">
-                        <a href="/" class="logo">
-                            <i class="bi bi-shop-window"></i>
-                            <span class="logo-text">{{ \App\Models\Setting::get('site_name', 'Boztech Epazar') }}</span>
-                        </a>
-                    </div>
-                </div>
-                
-                <!-- Search Bar -->
-                <div class="col-lg-6 col-md-5">
-                    <div class="search-section">
-                        <form class="search-form">
-                            <div class="search-input-group">
-                                <input type="text" class="search-input" placeholder="Aradığınız ürün, kategori veya markayı yazınız">
-                                <button type="submit" class="search-btn">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                
-                <!-- User Actions -->
-                <div class="col-lg-4 col-md-4">
-                    <div class="user-actions">
-                        <!-- Location -->
-                        <div class="action-item location-item">
-                            <i class="bi bi-geo-alt"></i>
-                            <div class="location-text">
-                                <span class="location-label">Teslimat Adresi</span>
-                                <a href="#" class="location-link">Adres Ekle</a>
-                            </div>
-                        </div>
-                        
-                        <!-- Account -->
-                        <div class="action-item account-item">
-                            <i class="bi bi-person-circle"></i>
-                            <div class="account-text">
-                                <span class="account-label">Hesabım</span>
-                                <div class="account-links">
-                                    <a href="/register" class="account-link">Üye Ol</a>
-                                    <span class="divider">|</span>
-                                    <a href="/login" class="account-link">Giriş Yap</a>
-                                    <span class="divider">|</span>
-                                    <a href="/satici/login" class="account-link" style="color: #fd7e14;">Satıcı Girişi</a>
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="bi bi-stars" style="color: #667eea;"></i>
+                    En Son Eklenenler
+                </h2>
+                <a href="/urunler" class="view-all-btn">
+                    Tümünü Gör <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            
+            <div class="row g-4">
+                @if($featuredProducts->count() > 0)
+                    @foreach($featuredProducts as $product)
+                    <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6">
+                        <div class="modern-product-card">
+                            @php
+                                // Fiyat hesaplamaları
+                                $productCurrency = $product->currency ?? 'TRY';
+                                if ($productCurrency !== 'TRY') {
+                                    $displayPrice = \App\Helpers\CurrencyHelper::convert($product->price, $productCurrency, 'TRY');
+                                    $comparePrice = $product->compare_price ? \App\Helpers\CurrencyHelper::convert($product->compare_price, $productCurrency, 'TRY') : null;
+                                } else {
+                                    $displayPrice = $product->price;
+                                    $comparePrice = $product->compare_price;
+                                }
+                                
+                                $hasDiscount = $comparePrice && $comparePrice > $displayPrice;
+                                $discountPercent = $hasDiscount ? round((($comparePrice - $displayPrice) / $comparePrice) * 100) : 0;
+                                
+                                $imageUrl = 'https://via.placeholder.com/400x400?text=Ürün';
+                                if ($product->main_image) {
+                                    $imageUrl = str_starts_with($product->main_image, 'http') 
+                                        ? $product->main_image 
+                                        : asset('storage/' . $product->main_image);
+                                }
+                            @endphp
+                            
+                            <div class="product-image-wrapper">
+                                <a href="/urun/{{ $product->slug }}">
+                                    <img src="{{ $imageUrl }}" 
+                                         alt="{{ $product->name }}"
+                                         loading="lazy"
+                                         onerror="this.src='https://via.placeholder.com/400x400?text=Ürün'">
+                                </a>
+                                
+                                @if($hasDiscount)
+                                    <span class="product-badge product-discount-badge">
+                                        %{{ $discountPercent }} İNDİRİM
+                                    </span>
+                                @else
+                                    <span class="product-badge">
+                                        YENİ
+                                    </span>
+                                @endif
+                                
+                                <div class="product-actions">
+                                    <button class="action-btn wishlist-btn" data-product-id="{{ $product->id }}" title="Favorilere Ekle">
+                                        <i class="bi bi-heart"></i>
+                                    </button>
+                                    <button class="action-btn" onclick="window.location.href='/urun/{{ $product->slug }}'" title="Hızlı Görünüm">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
                                 </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Cart -->
-                        <a href="{{ route('sepet.index') }}" class="action-item cart-item" style="position: relative; text-decoration: none; color: inherit;">
-                            <i class="bi bi-cart3"></i>
-                            <span class="cart-badge" id="cartCount">{{ session('cart') ? array_sum(array_column(session('cart'), 'quantity')) : 0 }}</span>
-                            <div class="cart-text">
-                                <span class="cart-label">Sepetim</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Category Navigation with Mega Menu -->
-    <nav class="category-nav" style="background: white; border-bottom: 1px solid var(--border-color); padding: 12px 0;">
-        <div class="container">
-            <div class="category-nav-content" style="display: flex; align-items: center; gap: 20px;">
-                <!-- All Categories Button -->
-                <div class="all-categories" style="position: relative;">
-                    <button class="all-categories-btn" id="allCategoriesBtn" style="background: var(--primary-purple); color: white; border: none; padding: 10px 20px; border-radius: 6px; display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
-                        <i class="bi bi-list" style="font-size: 1.2rem;"></i>
-                        <span>Tüm kategoriler</span>
-                        <i class="bi bi-chevron-down" style="font-size: 0.8rem; margin-left: 4px;"></i>
-                    </button>
-                    
-                    <!-- Mega Menu -->
-                    <div class="mega-menu" id="megaMenu" style="display: none; position: absolute; top: 100%; left: 0; width: 950px; background: white; border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); z-index: 1000; margin-top: 8px;">
-                        <div class="mega-menu-content" style="display: flex; min-height: 400px;">
-                            <!-- Left Side - Categories List -->
-                            <div class="mega-menu-left" style="width: 280px; border-right: 1px solid var(--border-color); padding: 20px; background: #f8f9fa;">
-                                <h3 class="mega-menu-title" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; color: var(--text-primary);">Kategoriler</h3>
-                                <ul class="mega-menu-categories" style="list-style: none; padding: 0; margin: 0;">
-                                    @foreach($mainCategories as $index => $category)
-                                    <li class="mega-menu-category {{ $index === 0 ? 'active' : '' }}" data-category-id="{{ $category->id }}" style="padding: 12px 15px; margin-bottom: 5px; border-radius: 6px; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 10px;">
-                                        <div style="width: 40px; height: 40px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, {{ '#' . substr(md5($category->name), 0, 6) }}, {{ '#' . substr(md5($category->name . 'dark'), 0, 6) }}); flex-shrink: 0;">
-                                            @if($category->image && file_exists(public_path('storage/categories/' . $category->image)))
-                                                <img src="{{ $category->image_url }}" alt="{{ $category->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                            @else
-                                                <img src="https://ui-avatars.com/api/?name={{ urlencode($category->name) }}&size=128&background={{ substr(md5($category->name), 0, 6) }}&color=fff&bold=true&format=svg" alt="{{ $category->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                            @endif
-                                        </div>
-                                        <span class="mega-menu-category-name" style="font-size: 0.9rem; font-weight: 500;">{{ $category->name }}</span>
-                                        @if($category->children && $category->children->count() > 0)
-                                        <i class="bi bi-chevron-right ms-auto" style="font-size: 0.8rem;"></i>
-                                        @endif
-                                    </li>
-                                    @endforeach
-                                </ul>
+                                
+                                <div class="product-quick-view">
+                                    <i class="bi bi-lightning-fill me-1"></i> Hızlı İncele
+                                </div>
                             </div>
                             
-                            <!-- Right Side - Subcategories -->
-                            <div class="mega-menu-right" style="flex: 1; padding: 20px; overflow-y: auto; overflow-x: visible; max-height: 500px; position: relative;">
-                                @foreach($mainCategories as $index => $category)
-                                <div class="mega-menu-subcategories {{ $index === 0 ? 'active' : '' }}" id="subcategories-{{ $category->id }}" style="{{ $index !== 0 ? 'display: none;' : '' }}">
-                                    <h4 style="font-size: 1rem; font-weight: 700; margin-bottom: 15px; color: var(--primary-purple);">{{ $category->name }}</h4>
-                                    @if($category->children && $category->children->count() > 0)
-                                    <div class="row g-3">
-                                        @foreach($category->children as $child)
-                                        <div class="col-6">
-                                            <div class="mega-menu-subcategory-wrapper" style="position: relative;">
-                                                <a href="{{ route('categories.show', $child->slug) }}" class="mega-menu-subcategory" style="display: block; padding: 12px; border: 1px solid #e9ecef; border-radius: 8px; text-decoration: none; transition: all 0.3s ease;">
-                                                    <div style="display: flex; align-items: center; gap: 10px;">
-                                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, {{ '#' . substr(md5($child->name), 0, 6) }}, {{ '#' . substr(md5($child->name . 'light'), 0, 6) }}); border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                                                            @if($child->image && file_exists(public_path('storage/categories/' . $child->image)))
-                                                                <img src="{{ $child->image_url }}" alt="{{ $child->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                                            @else
-                                                                <img src="https://ui-avatars.com/api/?name={{ urlencode($child->name) }}&size=128&background={{ substr(md5($child->name), 0, 6) }}&color=fff&bold=true&format=svg" alt="{{ $child->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                                            @endif
-                                                        </div>
-                                                        <div style="flex: 1;">
-                                                            <span class="mega-menu-subcategory-name" style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); display: block;">{{ $child->name }}</span>
-                                                            @if($child->children && $child->children->count() > 0)
-                                                            <span class="mega-menu-subcategory-count" style="font-size: 0.75rem; color: var(--text-secondary);">{{ $child->children->count() }} alt kategori</span>
-                                                            @endif
-                                                        </div>
-                                                        @if($child->children && $child->children->count() > 0)
-                                                        <i class="bi bi-chevron-right" style="font-size: 0.8rem; color: var(--primary-purple);"></i>
-                                                        @endif
-                                                    </div>
-                                                </a>
-                                                @if($child->children && $child->children->count() > 0)
-                                                <div class="subcategory-children" style="display: none; position: absolute; left: 100%; top: 0; margin-left: 10px; background: white; border: 1px solid #e9ecef; border-radius: 8px; padding: 15px; min-width: 280px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); z-index: 1001; max-height: 400px; overflow-y: auto;">
-                                                    <h6 style="font-size: 0.9rem; font-weight: 700; color: var(--primary-purple); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #f0f0f0;">{{ $child->name }}</h6>
-                                                    @foreach($child->children as $grandChild)
-                                                    <a href="{{ route('categories.show', $grandChild->slug) }}" class="grandchild-link" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 4px; font-size: 0.8rem; color: var(--text-primary); text-decoration: none; border-radius: 6px; transition: all 0.3s ease; background: #f8f9fa;">
-                                                        <div style="width: 32px; height: 32px; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, {{ '#' . substr(md5($grandChild->name), 0, 6) }}, {{ '#' . substr(md5($grandChild->name . 'bg'), 0, 6) }}); flex-shrink: 0;">
-                                                            @if($grandChild->image && file_exists(public_path('storage/categories/' . $grandChild->image)))
-                                                                <img src="{{ $grandChild->image_url }}" alt="{{ $grandChild->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                                            @else
-                                                                <img src="https://ui-avatars.com/api/?name={{ urlencode(substr($grandChild->name, 0, 2)) }}&size=64&background={{ substr(md5($grandChild->name), 0, 6) }}&color=fff&bold=true&format=svg&font-size=0.4" alt="{{ $grandChild->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                                            @endif
-                                                        </div>
-                                                        <span>{{ $grandChild->name }}</span>
-                                                    </a>
-                                                    @endforeach
-                                                </div>
-                                                @endif
-                                            </div>
-                                        </div>
-                                        @endforeach
-                                    </div>
-                                    @else
-                                    <div class="text-center py-4">
-                                        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
-                                        <p class="text-muted mt-2">Bu kategoride henüz alt kategori bulunmuyor</p>
-                                    </div>
-                                    @endif
+                            <div class="product-info">
+                                <div class="product-category">
+                                    {{ $product->category->name ?? 'Genel' }}
                                 </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Dynamic Top Menu -->
-                @if(isset($topMenuItems) && $topMenuItems->count() > 0)
-                <div class="menu-items" style="display: flex; align-items: center; justify-content: space-evenly; flex: 1;">
-                    @foreach($topMenuItems as $menuItem)
-                    <div class="menu-item-wrapper" style="position: relative;">
-                        <a href="{{ $menuItem->category ? route('categories.show', $menuItem->category->slug) : '#' }}" class="menu-item" data-menu-id="{{ $menuItem->id }}" style="display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--text-primary); font-size: 0.9rem; transition: all 0.3s ease;">
-                            @if($menuItem->icon_image)
-                            <img src="{{ asset('storage/' . $menuItem->icon_image) }}" style="width: 24px; height: 24px; object-fit: cover; border-radius: 4px;" alt="{{ $menuItem->title }}">
-                            @elseif($menuItem->icon)
-                            <i class="bi {{ $menuItem->icon }}" style="font-size: 1rem;"></i>
-                            @endif
-                            <span class="menu-text">{{ $menuItem->title }}</span>
-                            @if($menuItem->badge_text)
-                            <span class="menu-badge" style="background-color: {{ $menuItem->badge_color ?? '#FF6A00' }}; color: white; padding: 2px 6px; border-radius: 10px; font-size: 0.7rem; font-weight: 600;">
-                                {{ $menuItem->badge_text }}
-                            </span>
-                            @endif
-                        </a>
-                        
-                        @if($menuItem->category && $menuItem->category->children && $menuItem->category->children->count() > 0)
-                        <!-- Subcategory Modal -->
-                        <div class="subcategory-modal" id="modal-{{ $menuItem->id }}" style="display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 10px; background: white; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); z-index: 1000; min-width: 600px; max-width: 800px; padding: 25px;">
-                            <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid #f0f0f0;">
-                                <h5 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin: 0;">{{ $menuItem->category->name }}</h5>
-                            </div>
-                            <div class="subcategory-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; max-height: 450px; overflow-y: auto; padding-right: 10px;">
-                                @foreach($menuItem->category->children as $subCategory)
-                                <a href="{{ route('categories.show', $subCategory->slug) }}" class="subcategory-item" style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 15px; border: 1px solid #e9ecef; border-radius: 10px; text-decoration: none; transition: all 0.3s ease; background: #fafbfc;">
-                                    <div style="width: 70px; height: 70px; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, {{ '#' . substr(md5($subCategory->name), 0, 6) }}, {{ '#' . substr(md5($subCategory->name . 'bg'), 0, 6) }}); flex-shrink: 0;">
-                                        @if($subCategory->image && file_exists(public_path('storage/categories/' . $subCategory->image)))
-                                            <img src="{{ $subCategory->image_url }}" alt="{{ $subCategory->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                        @else
-                                            <img src="https://ui-avatars.com/api/?name={{ urlencode($subCategory->name) }}&size=128&background={{ substr(md5($subCategory->name), 0, 6) }}&color=fff&bold=true&format=svg" alt="{{ $subCategory->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                        @endif
+                                
+                                <a href="/urun/{{ $product->slug }}" style="text-decoration: none;">
+                                    <h3 class="product-title">{{ $product->name }}</h3>
+                                </a>
+                                
+                                <div class="product-rating">
+                                    <div class="stars">
+                                        @php
+                                            $rating = $product->rating ?? 4.5;
+                                            $fullStars = floor($rating);
+                                            $hasHalfStar = ($rating - $fullStars) >= 0.5;
+                                        @endphp
+                                        @for($i = 1; $i <= 5; $i++)
+                                            @if($i <= $fullStars)
+                                                <i class="bi bi-star-fill"></i>
+                                            @elseif($i == $fullStars + 1 && $hasHalfStar)
+                                                <i class="bi bi-star-half"></i>
+                                            @else
+                                                <i class="bi bi-star"></i>
+                                            @endif
+                                        @endfor
                                     </div>
-                                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); text-align: center; line-height: 1.3;">{{ $subCategory->name }}</span>
-                                    @if($subCategory->children && $subCategory->children->count() > 0)
-                                    <span style="font-size: 0.75rem; color: var(--text-secondary);">{{ $subCategory->children->count() }} kategori</span>
-                                    @endif
-                                </a>
-                                @endforeach
-                            </div>
-                            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #f0f0f0; text-align: center;">
-                                <a href="{{ route('categories.show', $menuItem->category->slug) }}" style="color: var(--primary-purple); font-weight: 600; text-decoration: none; font-size: 0.9rem;">
-                                    Tüm {{ $menuItem->category->name }} Kategorilerini Gör <i class="bi bi-arrow-right"></i>
-                                </a>
-                            </div>
-                        </div>
-                        @endif
-                    </div>
-                    @endforeach
-                </div>
-                @endif
-            </div>
-        </div>
-    </nav>
-
-
-        <!-- Featured Products -->
-    <section class="py-3" style="background: white;">
-        <div class="container">
-            <div class="featured-products-frame" style="background: white; border: 2px solid #e9ecef; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 1rem;">
-                <h4 class="featured-products-title" style="font-size: 1.2rem; font-weight: 600; color: #333; margin-bottom: 1rem; margin-top: 0;">Öne Çıkan Ürünler</h4>
-                <div class="row g-3">
-                    @if($featuredProducts->count() > 0)
-                        @foreach($featuredProducts as $product)
-                    <div class="col-xl-2 col-lg-2 col-md-4 col-sm-6 col-6">
-                        <div class="card product-card h-100">
-                            <div class="card-img-top-container">
-                                <a href="/urun/{{ $product->slug }}" class="d-block">
-                                    <img src="{{ $product->main_image ?? 'https://via.placeholder.com/300x300?text=Ürün+Resmi' }}" 
-                                         alt="{{ $product->name }}" 
-                                         class="card-img-top">
-                                </a>
-                            </div>
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title">{{ $product->name }}</h5>
-                                <p class="card-text text-muted">{{ Str::limit($product->description, 100) }}</p>
-                                <div class="rating mb-2">
-                                    @for($i = 1; $i <= 5; $i++)
-                                        <i class="bi bi-star-fill text-warning"></i>
-                                    @endfor
-                                    <span class="ms-2 text-muted">(4.5)</span>
+                                    <span class="count">({{ $product->reviews_count ?? rand(50, 500) }})</span>
                                 </div>
-                                <div class="price mb-3">
-                                    @if($product->compare_price && $product->compare_price < $product->price)
-                                        <div style="text-decoration: line-through; color: #999; font-size: 0.9rem; margin-bottom: 0.25rem;">
-                                            {{ number_format($product->price, 0, ',', '.') }} ₺
-                                        </div>
-                                        <div style="color: #dc3545; font-size: 1.2rem; font-weight: 700;">
-                                            {{ number_format($product->compare_price, 0, ',', '.') }} ₺
-                                        </div>
-                                    @else
-                                        <div style="color: var(--alibaba-orange); font-size: 1.2rem; font-weight: 700;">
-                                            {{ number_format($product->price, 0, ',', '.') }} ₺
+                                
+                                <div class="product-price-section">
+                                    <div class="product-price">
+                                        {{ number_format($displayPrice, 2, ',', '.') }} ₺
+                                    </div>
+                                    
+                                    @if($hasDiscount)
+                                        <div>
+                                            <span class="product-old-price">
+                                                {{ number_format($comparePrice, 2, ',', '.') }} ₺
+                                            </span>
+                                            <span class="product-discount">
+                                                {{ $discountPercent }}% İNDİRİM
+                                            </span>
                                         </div>
                                     @endif
+                                    
+                                    @if(($product->stock_quantity ?? 0) > 0)
+                                        <span class="free-shipping-badge">
+                                            <i class="bi bi-truck me-1"></i> ÜCRETSİZ KARGO
+                                        </span>
+                                    @endif
                                 </div>
-                                <div class="mt-auto">
-                                    <div class="d-grid gap-2">
-                                        <button class="btn btn-outline-success add-to-cart" data-product-id="{{ $product->id }}">
-Sepete Ekle
-                                        </button>
-                                    </div>
-                                </div>
+                                
+                                <button class="product-cart-btn add-to-cart" data-product-id="{{ $product->id }}">
+                                    <i class="bi bi-cart-plus-fill"></i>
+                                    Sepete Ekle
+                                </button>
                             </div>
                         </div>
                     </div>
                     @endforeach
                 @else
-                    <!-- Eğer veritabanında ürün yoksa, örnek ürünler göster -->
                     <div class="col-12">
-                        <div class="text-center py-5">
-                            <i class="bi bi-box text-muted" style="font-size: 4rem;"></i>
+                        <div class="text-center py-5" style="background: white; border-radius: 16px;">
+                            <i class="bi bi-box-seam text-muted" style="font-size: 4rem;"></i>
                             <h4 class="mt-3 text-muted">Henüz ürün bulunmuyor</h4>
                             <p class="text-muted">Admin panelinden ürün ekleyerek başlayabilirsiniz.</p>
-                            <a href="/admin/products" class="btn btn-primary">
+                            <a href="/admin/products" class="btn btn-primary btn-lg">
                                 <i class="bi bi-plus-circle me-2"></i>Ürün Ekle
                             </a>
                         </div>
                     </div>
                 @endif
-                </div>
             </div>
         </div>
     </section>
@@ -1152,7 +1072,13 @@ Sepete Ekle
                                             {{ $product->name }}
                                         </h6>
                                         <div style="font-size: 0.75rem; font-weight: 700; color: #28a745;">
-                                            {{ number_format($product->price, 2, ',', '.') }}₺
+                                            @php
+                                                $productCurrency = $product->currency ?? 'TRY';
+                                                $displayPrice = ($productCurrency !== 'TRY') 
+                                                    ? \App\Helpers\CurrencyHelper::convert($product->price, $productCurrency, 'TRY')
+                                                    : $product->price;
+                                            @endphp
+                                            {{ number_format($displayPrice, 2, ',', '.') }}₺
                                         </div>
                                         <div style="font-size: 0.6rem; color: #666; margin-top: 0.1rem;">
                                             {{ $product->sale_count }} satış
@@ -1217,7 +1143,16 @@ Sepete Ekle
                             @if(isset($discountedProducts) && count($discountedProducts) > 0)
                                 @foreach($discountedProducts as $product)
                                 @php
-                                    $discount = $product->price > 0 ? round((($product->price - $product->compare_price) / $product->price) * 100) : 0;
+                                    // Fiyatları TL'ye çevir
+                                    $productCurrency = $product->currency ?? 'TRY';
+                                    if ($productCurrency !== 'TRY') {
+                                        $displayPrice = \App\Helpers\CurrencyHelper::convert($product->price, $productCurrency, 'TRY');
+                                        $displayComparePrice = \App\Helpers\CurrencyHelper::convert($product->compare_price, $productCurrency, 'TRY');
+                                    } else {
+                                        $displayPrice = $product->price;
+                                        $displayComparePrice = $product->compare_price;
+                                    }
+                                    $discount = $displayPrice > 0 ? round((($displayPrice - $displayComparePrice) / $displayPrice) * 100) : 0;
                                 @endphp
                                 <div class="col-6">
                                     <div class="product-banner-item" style="text-align: center; padding: 0.5rem; border: 1px solid #e9ecef; border-radius: 6px; transition: all 0.3s ease; background: #fff5f5; position: relative;">
@@ -1235,10 +1170,10 @@ Sepete Ekle
                                             {{ $product->name }}
                                         </h6>
                                         <div style="font-size: 0.75rem; font-weight: 700; color: #dc3545;">
-                                            {{ number_format($product->compare_price, 2, ',', '.') }}₺
+                                            {{ number_format($displayComparePrice, 2, ',', '.') }}₺
                                         </div>
                                         <div style="font-size: 0.6rem; color: #666; text-decoration: line-through;">
-                                            {{ number_format($product->price, 2, ',', '.') }}₺
+                                            {{ number_format($displayPrice, 2, ',', '.') }}₺
                                         </div>
                                     </div>
                                 </div>
@@ -1487,7 +1422,13 @@ Sepete Ekle
                                                     <span style="font-size: 0.75rem; color: #666;">({{ rand(300, 900) }})</span>
                                                 </div>
                                                 <div style="font-size: 1.1rem; font-weight: 700; color: #667eea; margin-bottom: 0.5rem;">
-                                                    {{ number_format($product->price, 0, ',', '.') }} TL
+                                                    @php
+                                                        $productCurrency = $product->currency ?? 'TRY';
+                                                        $displayPrice = ($productCurrency !== 'TRY') 
+                                                            ? \App\Helpers\CurrencyHelper::convert($product->price, $productCurrency, 'TRY')
+                                                            : $product->price;
+                                                    @endphp
+                                                    {{ number_format($displayPrice, 2, ',', '.') }} ₺
                                                 </div>
                                             </div>
                                         </div>
@@ -1939,11 +1880,24 @@ Sepete Ekle
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Update cart count
+                        // Update cart count - multiple selectors to ensure we find it
                         const cartCount = document.querySelector('#cartCount');
-                        if (cartCount) {
-                            cartCount.textContent = data.cart_count;
+                        const cartBadge = document.querySelector('.cart-badge');
+                        const cartCountElement = cartCount || cartBadge;
+                        
+                        if (cartCountElement && data.cart_count !== undefined) {
+                            cartCountElement.textContent = data.cart_count;
+                            cartCountElement.style.display = data.cart_count > 0 ? 'block' : 'none';
                         }
+                        
+                        // Also update any other cart count elements
+                        const allCartCounts = document.querySelectorAll('[id="cartCount"], .cart-badge, [data-cart-count]');
+                        allCartCounts.forEach(element => {
+                            element.textContent = data.cart_count || 0;
+                            if (element.style) {
+                                element.style.display = (data.cart_count > 0) ? 'block' : 'none';
+                            }
+                        });
                         
                         // Show success message
                         showNotification('Ürün sepete eklendi!', 'success');
@@ -1984,6 +1938,51 @@ Sepete Ekle
             }, 3000);
         }
         
+        // ===================================
+        // Wishlist (Favoriler) Functionality
+        // ===================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Wishlist butonlarını al
+            const wishlistButtons = document.querySelectorAll('.wishlist-btn');
+            
+            wishlistButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const productId = this.getAttribute('data-product-id');
+                    const icon = this.querySelector('i');
+                    
+                    // Toggle active class
+                    this.classList.toggle('active');
+                    
+                    // Toggle icon
+                    if (this.classList.contains('active')) {
+                        icon.classList.remove('bi-heart');
+                        icon.classList.add('bi-heart-fill');
+                        showNotification('Ürün favorilere eklendi! ❤️', 'success');
+                        
+                        // API'ye favori ekleme isteği gönder (opsiyonel)
+                        // fetch('/api/wishlist/add', { method: 'POST', body: JSON.stringify({product_id: productId}) });
+                    } else {
+                        icon.classList.remove('bi-heart-fill');
+                        icon.classList.add('bi-heart');
+                        showNotification('Ürün favorilerden çıkarıldı', 'info');
+                        
+                        // API'ye favori çıkarma isteği gönder (opsiyonel)
+                        // fetch('/api/wishlist/remove', { method: 'POST', body: JSON.stringify({product_id: productId}) });
+                    }
+                    
+                    // Butonu hafifçe animate et
+                    this.style.transform = 'scale(1.2)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 200);
+                });
+            });
+        });
+        
         
     </script>
+
 @endsection

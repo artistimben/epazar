@@ -27,235 +27,6 @@
             --text-primary: #111827;
             --text-secondary: #6B7280;
         }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--alibaba-light-gray);
-            min-height: 100vh;
-            color: var(--alibaba-text);
-        }
-        
-        /* Top Utility Bar */
-        .top-utility-bar {
-            background-color: var(--dark-bg);
-            color: white;
-            padding: 8px 0;
-            font-size: 12px;
-        }
-        
-        .utility-links, .utility-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .utility-location, .utility-account {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        
-        .utility-location i, .utility-account i {
-            font-size: 14px;
-            color: white;
-        }
-        
-        .utility-link {
-            color: white;
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-        
-        .utility-link:hover {
-            color: var(--primary-orange);
-        }
-        
-        .utility-link.premium {
-            color: var(--primary-orange);
-            font-weight: 600;
-        }
-        
-        .divider {
-            color: #6B7280;
-        }
-        
-        /* Main Header */
-        .main-header {
-            background: white;
-            border-bottom: 1px solid var(--border-color);
-            padding: 15px 0;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        
-        .logo-section {
-            display: flex;
-            align-items: center;
-        }
-        
-        .logo {
-            text-decoration: none;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .logo i {
-            font-size: 24px;
-            color: var(--primary-purple);
-        }
-        
-        .logo-text {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--primary-purple);
-        }
-        
-        .logo-tagline {
-            font-size: 10px;
-            color: var(--text-secondary);
-            margin-left: 4px;
-        }
-        
-        /* Search Section */
-        .search-section {
-            display: flex;
-            justify-content: center;
-        }
-        
-        .search-form {
-            width: 100%;
-            max-width: 600px;
-        }
-        
-        .search-input-group {
-            position: relative;
-            display: flex;
-        }
-        
-        .search-input {
-            flex: 1;
-            padding: 8px 12px;
-            border: 1px solid #ddd;
-            border-radius: 6px 0 0 6px;
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.3s ease;
-            background: #f8f9fa;
-        }
-        
-        .search-input:focus {
-            border-color: var(--primary-orange);
-        }
-        
-        .search-btn {
-            background: var(--primary-purple);
-            border: 1px solid var(--primary-purple);
-            border-radius: 0 6px 6px 0;
-            color: white;
-            padding: 8px 12px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-            font-size: 13px;
-        }
-        
-        .search-btn:hover {
-            background: var(--primary-orange);
-            border-color: var(--primary-orange);
-        }
-        
-        /* User Actions */
-        .user-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 20px;
-        }
-        
-        .action-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            transition: color 0.3s ease;
-        }
-        
-        .action-item:hover {
-            color: var(--primary-purple);
-        }
-        
-        .action-item i {
-            font-size: 16px;
-            color: var(--primary-purple);
-        }
-        
-        .location-text, .account-text, .cart-text {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .location-label, .account-label, .cart-label {
-            font-size: 10px;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-        }
-        
-        .location-link, .account-link {
-            font-size: 10px;
-            color: var(--primary-purple);
-            text-decoration: none;
-        }
-        
-        .account-links {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        
-        .cart-badge {
-            position: absolute;
-            top: -6px;
-            right: -6px;
-            background: var(--primary-orange);
-            color: white;
-            border-radius: 50%;
-            width: 14px;
-            height: 14px;
-            font-size: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-
-        /* Footer */
-        .footer {
-            background: var(--alibaba-dark-gray);
-            color: white;
-            padding: 3rem 0 2rem;
-            margin-top: 40px;
-        }
-        
-        .footer h5 {
-            color: var(--alibaba-orange);
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-
-        /* Main Container */
-        .container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
 
         .product-card {
             background: white;
@@ -1131,90 +902,81 @@
 @endsection
 
 @section('content')
-    <!-- Top Utility Bar -->
-    <div class="top-utility-bar">
-    <div class="container">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <div class="utility-links">
-                        <a href="#" class="utility-link">İndirim Kuponlarım</a>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link">Ticaret'te Satış Yap</a>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link">Hakkımızda</a>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link">Yardım & Destek</a>
-                    </div>
-                </div>
-                <div class="col-md-6 text-end">
-                    <div class="utility-right">
-                        <div class="utility-location">
-                            <i class="bi bi-geo-alt"></i>
-                            <a href="#" class="utility-link">Teslimat Adresi</a>
-                        </div>
-                        <span class="divider">|</span>
-                        <div class="utility-account">
-                            <i class="bi bi-person-circle"></i>
-                            <a href="#" class="utility-link">Hesabım</a>
-                        </div>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link premium">Ticaret Premium</a>
-                        <span class="divider">|</span>
-                        <a href="#" class="utility-link">Müşteri Hizmetleri</a>
-                        <span class="divider">|</span>
-                        <a href="/satici/login" class="utility-link" style="color: #fd7e14;">Satıcı Girişi</a>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <!-- Breadcrumb -->
+    @if($product->category)
+    <div class="container py-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0" style="background: none; padding: 0;">
+                <li class="breadcrumb-item">
+                    <a href="/" style="color: #667eea; text-decoration: none; font-size: 14px;">
+                        <i class="bi bi-house-door"></i> Ana Sayfa
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a href="{{ route('categories.index') }}" style="color: #667eea; text-decoration: none; font-size: 14px;">
+                        Kategoriler
+                    </a>
+                </li>
+                @foreach($product->category->getBreadcrumb() as $breadcrumbCategory)
+                <li class="breadcrumb-item">
+                    <a href="{{ route('categories.show', $breadcrumbCategory->slug) }}" 
+                       style="color: {{ $loop->last ? '#2d3748' : '#667eea' }}; text-decoration: none; font-size: 14px; {{ $loop->last ? 'font-weight: 600;' : '' }}">
+                        {{ $breadcrumbCategory->name }}
+                    </a>
+                </li>
+                @endforeach
+            </ol>
+        </nav>
     </div>
+    @endif
 
-    <!-- Main Header -->
-    <header class="main-header">
-    <div class="container">
-            <div class="row align-items-center">
-                <!-- Logo -->
-                <div class="col-lg-2 col-md-3">
-                    <div class="logo-section">
-                        <a href="/" class="logo">
-                            <i class="bi bi-shop-window"></i>
-                            <span class="logo-text">{{ \App\Models\Setting::get('site_name', 'Boztech Epazar') }}</span>
-                        </a>
-                    </div>
-                </div>
+    <div class="container py-4">
+        @if(!$product->admin_approved || $product->admin_rejected)
+            @php
+                $isAdmin = session()->has('admin_user');
+                $isOwner = false;
                 
-                <!-- Search Bar -->
-                <div class="col-lg-6 col-md-5">
-                    <div class="search-section">
-                        <form class="search-form">
-                            <div class="search-input-group">
-                                <input type="text" class="search-input" placeholder="Aradığınız ürün, kategori veya markayı yazınız">
-                                <button type="submit" class="search-btn">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                        </form>
+                if (auth()->check() && auth()->user()->role === 'vendor') {
+                    $vendor = DB::connection('products_db')
+                        ->table('vendors')
+                        ->where('user_id', auth()->user()->id)
+                        ->first();
+                    
+                    if ($vendor) {
+                        $isOwner = ($product->vendor_id == $vendor->id);
+                    }
+                }
+            @endphp
+            
+            @if($isAdmin || $isOwner)
+                <div class="alert {{ $product->admin_rejected ? 'alert-danger' : 'alert-warning' }} alert-dismissible fade show mb-4" role="alert">
+                    <div class="d-flex align-items-start">
+                        <div class="me-3">
+                            @if($product->admin_rejected)
+                                <i class="bi bi-x-circle-fill" style="font-size: 24px;"></i>
+                            @else
+                                <i class="bi bi-clock-fill" style="font-size: 24px;"></i>
+                            @endif
+                        </div>
+                        <div class="flex-grow-1">
+                            @if($product->admin_rejected)
+                                <h5 class="alert-heading">Ürün Reddedildi</h5>
+                                <p class="mb-0"><strong>Red Sebebi:</strong> {{ $product->rejection_reason }}</p>
+                                <hr>
+                                <p class="mb-0 small">Bu ürün müşterilere görünmemektedir. Düzenlemeler yapıp tekrar onaya gönderebilirsiniz.</p>
+                            @else
+                                <h5 class="alert-heading">Ürün Onay Bekliyor</h5>
+                                <p class="mb-0">Bu ürün henüz admin tarafından onaylanmadı ve müşterilere görünmemektedir.</p>
+                                <hr>
+                                <p class="mb-0 small">Ürün onaylandığında müşteriler tarafından görülebilir ve satın alınabilir olacaktır.</p>
+                            @endif
+                        </div>
                     </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
-                
-                <!-- User Actions -->
-                <div class="col-lg-4 col-md-4">
-                    <div class="user-actions">
-                        <!-- Cart -->
-                        <a href="{{ route('sepet.index') }}" class="action-item cart-item" style="position: relative; text-decoration: none; color: inherit;">
-                            <i class="bi bi-cart3"></i>
-                            <span class="cart-badge" id="cartCount">{{ session('cart') ? array_sum(array_column(session('cart'), 'quantity')) : 0 }}</span>
-                            <div class="cart-text">
-                                <span class="cart-label">Sepetim</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <div class="container">
+            @endif
+        @endif
+        
         <!-- Product Card -->
         <div class="product-card">
                     <div class="row">
@@ -1234,19 +996,28 @@
                             <div class="thumbnail-gallery">
                                 @php
                                     $gallery = is_string($product->gallery) ? json_decode($product->gallery, true) : $product->gallery;
-                                    $images = is_array($gallery) && count($gallery) > 0 ? $gallery : [
-                                        $product->main_image ?? 'https://via.placeholder.com/500x500?text=Ürün+Resmi',
-                                        'https://via.placeholder.com/500x500?text=Resim+2',
-                                        'https://via.placeholder.com/500x500?text=Resim+3',
-                                        'https://via.placeholder.com/500x500?text=Resim+4'
-                                    ];
-                                            @endphp
-                                @foreach($images as $index => $image)
-                                                    <img src="{{ str_starts_with($image, 'http') ? $image : asset($image) }}" 
-                                                         alt="{{ $product->name }}" 
-                                                         class="thumbnail" 
+                                    $allImages = [];
+                                    
+                                    // Ana resmi ekle
+                                    if ($product->main_image) {
+                                        $allImages[] = $product->main_image;
+                                    }
+                                    
+                                    // Galeri resimlerini ekle
+                                    if (is_array($gallery) && count($gallery) > 0) {
+                                        foreach ($gallery as $img) {
+                                            if ($img && !in_array($img, $allImages)) {
+                                                $allImages[] = $img;
+                                            }
+                                        }
+                                    }
+                                @endphp
+                                @foreach($allImages as $index => $image)
+                                    <img src="{{ str_starts_with($image, 'http') ? $image : asset($image) }}" 
+                                         alt="{{ $product->name }}" 
+                                         class="thumbnail {{ $index === 0 ? 'active' : '' }}" 
                                          onclick="setMainImage('{{ str_starts_with($image, 'http') ? $image : asset($image) }}', this)">
-                                                @endforeach
+                                @endforeach
                                     </div>
                                     
                             <div class="interaction-icons">
@@ -1315,30 +1086,117 @@
                         <div class="rating-section">
                             <div class="rating">
                             <div class="stars">
-                                    <i class="bi bi-star-fill"></i>
-                                    <i class="bi bi-star-fill"></i>
-                                    <i class="bi bi-star-fill"></i>
-                                    <i class="bi bi-star-fill"></i>
-                                    <i class="bi bi-star-fill"></i>
+                                @php
+                                    $rating = $product->rating ?? 0;
+                                    $fullStars = floor($rating);
+                                    $hasHalfStar = ($rating - $fullStars) >= 0.5;
+                                @endphp
+                                @for($i = 1; $i <= 5; $i++)
+                                    @if($i <= $fullStars)
+                                        <i class="bi bi-star-fill"></i>
+                                    @elseif($i == $fullStars + 1 && $hasHalfStar)
+                                        <i class="bi bi-star-half"></i>
+                                    @else
+                                        <i class="bi bi-star"></i>
+                                    @endif
+                                @endfor
                                 </div>
-                                <span class="rating-text">4.8</span>
-                                <span class="rating-text">405 Değerlendirme</span>
+                                <span class="rating-text">{{ number_format($product->rating ?? 0, 1) }}</span>
+                                <span class="rating-text">{{ $product->reviews_count ?? 0 }} Değerlendirme</span>
                             </div>
                         </div>
                         
-                        <div class="sku">SKU: HED9</div>
+                        <div class="sku">SKU: {{ $product->sku ?? 'N/A' }}</div>
                         
                                 <div class="seller-info">
                             <div class="seller-details">
                                 <div class="seller-text">
-                                    Satıcı: Hediye & Çiçek<br>
-                                    <small style="color: #718096;">Resmi Satıcı</small>
+                                    Satıcı: 
+                                    @php
+                                        // Vendor display name - önce business_name, sonra name, en son fallback
+                                        $vendorDisplayName = null;
+                                        if (!empty($product->vendor->business_name)) {
+                                            $vendorDisplayName = $product->vendor->business_name;
+                                        } elseif (!empty($product->vendor->name) && $product->vendor->name !== 'Satıcı Mağazası') {
+                                            $vendorDisplayName = $product->vendor->name;
+                                        } elseif (isset($product->vendor->user) && !empty($product->vendor->user->name)) {
+                                            $vendorDisplayName = $product->vendor->user->name;
+                                        } else {
+                                            // Son çare: direkt veritabanından çek
+                                            $vendorData = \Illuminate\Support\Facades\DB::connection('products_db')
+                                                ->table('vendors')
+                                                ->where('id', $product->vendor_id)
+                                                ->select('business_name')
+                                                ->first();
+                                            $vendorDisplayName = $vendorData->business_name ?? 'Bilinmiyor';
+                                        }
+                                        // Eğer hala "Satıcı Mağazası" ise ve boş değilse, tekrar kontrol et
+                                        if ($vendorDisplayName === 'Satıcı Mağazası' || empty($vendorDisplayName)) {
+                                            $vendorData = \Illuminate\Support\Facades\DB::connection('products_db')
+                                                ->table('vendors')
+                                                ->where('id', $product->vendor_id)
+                                                ->select('business_name')
+                                                ->first();
+                                            if ($vendorData && !empty($vendorData->business_name) && $vendorData->business_name !== 'Satıcı Mağazası') {
+                                                $vendorDisplayName = $vendorData->business_name;
+                                            }
+                                        }
+                                        $vendorId = $product->vendor->id ?? $product->vendor_id ?? null;
+                                    @endphp
+                                    @if($vendorId)
+                                        <a href="{{ route('vendor.shop', $vendorId) }}" 
+                                           style="color: var(--theme-primary); text-decoration: none; font-weight: 600; transition: color 0.2s;"
+                                           onmouseover="this.style.color='var(--theme-primary-dark)'"
+                                           onmouseout="this.style.color='var(--theme-primary)'">
+                                            {{ $vendorDisplayName }}
+                                        </a>
+                                    @else
+                                        {{ $vendorDisplayName }}
+                                    @endif
+                                    <br>
+                                    <small style="color: #718096;">{{ ($product->vendor->is_verified ?? false) ? 'Resmi Satıcı' : 'Satıcı' }}</small>
                                     </div>
-                                <div class="seller-badge">9.5</div>
+                                <div class="seller-badge">{{ number_format($product->vendor->rating ?? 0, 1) }}</div>
                                     </div>
                                 </div>
                         
-                        <div class="price">₺2,711.00</div>
+                        <div class="price">
+                            @php
+                                // Fiyatı TL olarak al (accessor kullan)
+                                $basePrice = $product->try_price;
+                                
+                                $vatRate = $product->vat_rate ?? 0;
+                                $vatAmount = $basePrice * ($vatRate / 100);
+                                $priceWithVat = $basePrice + $vatAmount;
+                                $displayCurrency = 'TRY';
+                                $currencySymbol = '₺';
+                            @endphp
+                            
+                            @if($vatRate > 0)
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                                    <div style="font-size: 32px; font-weight: bold; color: #ff6b35; line-height: 1;">
+                                        {{ number_format($basePrice, 2, ',', '.') }} {{ $currencySymbol }}
+                                        <span style="font-size: 14px; background: #FEF3C7; color: #92400E; padding: 6px 12px; border-radius: 6px; margin-left: 10px; font-weight: 600; vertical-align: middle;">
+                                            + KDV %{{ number_format($vatRate, 0) }}
+                                        </span>
+                                    </div>
+                                    <div style="font-size: 18px; color: #10B981; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        KDV Dahil: {{ number_format($priceWithVat, 2, ',', '.') }} {{ $currencySymbol }}
+                                    </div>
+                                </div>
+                            @else
+                                <div style="font-size: 32px; font-weight: bold; color: #ff6b35;">
+                                    {{ number_format($basePrice, 2, ',', '.') }} {{ $currencySymbol }}
+                                </div>
+                            @endif
+                            
+                            @if(isset($product->original_currency) && $product->original_currency !== 'TRY')
+                                <small style="font-size: 14px; color: #666; font-weight: normal; display: block; margin-top: 8px;">
+                                    (Orijinal: {{ number_format($product->original_price, 2, ',', '.') }} {{ $product->original_currency }})
+                                </small>
+                            @endif
+                        </div>
                         
                         <div class="action-buttons">
                             <button class="btn-add-cart" onclick="addToCart({{ $product->id }})">
@@ -1374,8 +1232,11 @@
                                     </div>
                         
                         <div class="category-tags">
-                            <span class="tag tag-category">Kategori</span>
-                            <span class="tag tag-women">Kadın</span>
+                            @if(isset($product->category) && is_object($product->category) && isset($product->category->name))
+                                <span class="tag tag-category">{{ $product->category->name }}</span>
+                            @elseif(isset($product->category_name))
+                                <span class="tag tag-category">{{ $product->category_name }}</span>
+                            @endif
                                     </div>
                 </div>
         </div>
@@ -1388,31 +1249,49 @@
                         <div class="sales-grid">
                             <div class="sales-item">
                                 <div class="sales-label">Stok Durumu</div>
-                                <div class="sales-value stock">93 Adet</div>
+                                <div class="sales-value stock">
+                                    @if(($product->stock_quantity ?? 0) > 0)
+                                        {{ $product->stock_quantity ?? 0 }} Adet
+                                    @else
+                                        <span class="text-danger">Stokta Yok</span>
+                                    @endif
+                                </div>
                     </div>
                             <div class="sales-item">
                                 <div class="sales-label">Satış Sayısı</div>
-                                <div class="sales-value sales">362 adet</div>
+                                <div class="sales-value sales">{{ $product->sold_count ?? 0 }} adet</div>
                     </div>
                             <div class="sales-item">
                                 <div class="sales-label">Görüntülenme</div>
-                                <div class="sales-value views">675 kez</div>
+                                <div class="sales-value views">{{ $product->view_count ?? 0 }} kez</div>
                     </div>
                             <div class="sales-item">
                                 <div class="sales-label">Beğeni</div>
-                                <div class="sales-value likes">128 kişi</div>
+                                <div class="sales-value likes">{{ $product->likes_count ?? 0 }} kişi</div>
                     </div>
                             <div class="sales-item">
-                                <div class="sales-label">Son Satış</div>
-                                <div class="sales-value">2 saat önce</div>
+                                <div class="sales-label">Son Güncelleme</div>
+                                <div class="sales-value">
+                                    @if(isset($product->updated_at))
+                                        {{ \Carbon\Carbon::parse($product->updated_at)->diffForHumans() }}
+                                    @else
+                                        Bilinmiyor
+                                    @endif
+                                </div>
                     </div>
                             <div class="sales-item">
-                                <div class="sales-label">Fiyat Trendi</div>
-                                <div class="sales-value trend">%6 indirim</div>
+                                <div class="sales-label">Durum</div>
+                                <div class="sales-value">
+                                    @if(isset($product->is_active) && $product->is_active)
+                                        <span class="text-success">Aktif</span>
+                                    @else
+                                        <span class="text-danger">Pasif</span>
+                                    @endif
+                                </div>
                     </div>
                             <div class="sales-item">
                                 <div class="sales-label">Satıcı Puanı</div>
-                                <div class="sales-value rating">4.0 ★★★★★</div>
+                                <div class="sales-value rating">{{ number_format($product->vendor->rating ?? 0, 1) }} ★</div>
             </div>
         </div>
 
@@ -1446,11 +1325,11 @@
                 </button>
                 <button class="tab-item" onclick="showTab('reviews')">
                     Yorumlar
-                    <span class="tab-badge">529</span>
+                    <span class="tab-badge">{{ $product->reviews_count ?? 0 }}</span>
                 </button>
                 <button class="tab-item" onclick="showTab('qa')">
                     Soru Cevap
-                    <span class="tab-badge">154</span>
+                    <span class="tab-badge">{{ $product->questions_count ?? 0 }}</span>
                 </button>
                 <button class="tab-item" onclick="showTab('installments')">
                     Kredi Kart Taksitleri
@@ -1467,28 +1346,79 @@
                 <!-- Product Description Tab -->
                 <div id="description" class="tab-panel active">
             <div class="product-description">
-                        <div class="product-brand">SMOOTH-Q3</div>
-                        <div class="product-slogan">Yaratmak için Aydınlat</div>
-                        
-                        <div class="product-highlight">
-                            <div class="product-highlight-title">SMOOTH-Q3</div>
-                        </div>
-
                         <div style="text-align: left; margin-top: 30px; color: #4a5568; line-height: 1.8;">
-                            <p>{{ $product->description ?? 'Bu ürün, modern tasarımı ve yüksek kalitesi ile öne çıkan premium bir üründür. Dayanıklı malzemelerden üretilmiş olup, uzun süre kullanım için ideal bir seçimdir.' }}</p>
-                    
-                    @if($product->short_description)
-                        <p>{{ $product->short_description }}</p>
-                    @endif
-                    
-                            <h4 style="color: #2d3748; margin-top: 30px; margin-bottom: 15px;">Özellikler:</h4>
-                            <ul style="padding-left: 20px;">
-                                <li>Yüksek kaliteli malzeme</li>
-                                <li>Modern ve şık tasarım</li>
-                                <li>Kolay kullanım</li>
-                                <li>Uzun ömürlü yapı</li>
-                                <li>Çevre dostu üretim</li>
-                </ul>
+                            <h3 style="color: #2d3748; margin-bottom: 20px;">{{ $product->name }}</h3>
+                            
+                            @if($product->short_description)
+                                <div style="margin-bottom: 20px; padding: 15px; background: #f7fafc; border-radius: 8px;">
+                                    <strong>Kısa Açıklama:</strong>
+                                    <p>{{ $product->short_description }}</p>
+                                </div>
+                            @endif
+                            
+                            <div style="margin-bottom: 20px;">
+                                <strong>Detaylı Açıklama:</strong>
+                                <p>{!! nl2br(e($product->description ?? 'Ürün açıklaması henüz eklenmemiş.')) !!}</p>
+                            </div>
+                            
+                            @if(isset($product->category) && is_object($product->category) && isset($product->category->name))
+                                <p><strong>Kategori:</strong> {{ $product->category->name }}</p>
+                            @elseif(isset($product->category_name))
+                                <p><strong>Kategori:</strong> {{ $product->category_name }}</p>
+                            @endif
+                            
+                            @if(isset($product->sku) && $product->sku)
+                                <p><strong>SKU:</strong> {{ $product->sku }}</p>
+                            @endif
+
+                            @if(isset($product->barcode) && $product->barcode)
+                                <p><strong>Barkod:</strong> {{ $product->barcode }}</p>
+                            @endif
+                            
+                            @if($product->attributes)
+                                @php
+                                    $attributes = is_string($product->attributes) 
+                                        ? json_decode($product->attributes, true) 
+                                        : (is_array($product->attributes) ? $product->attributes : []);
+                                    
+                                    // Gereksiz anahtarları filtrele
+                                    $excludedKeys = ['Detay', 'detay', 'EAN Kodu', 'Üretici link', 'link', 'Garanti Süresi', 'Garantı Süresi'];
+                                @endphp
+                                
+                                @if(is_array($attributes) && count($attributes) > 0)
+                                    <div style="margin-top: 30px;">
+                                        <h4 style="color: #2d3748; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0;">
+                                            <i class="bi bi-info-circle-fill" style="color: #8B5CF6;"></i> Ürün Özellikleri
+                                        </h4>
+                                        
+                                        @if(isset($attributes['Ürün Özellikleri']) && is_array($attributes['Ürün Özellikleri']))
+                                            <div style="margin-bottom: 25px;">
+                                                <h5 style="color: #4a5568; margin-bottom: 12px; font-size: 16px;">
+                                                    <i class="bi bi-cpu"></i> Teknik Özellikler
+                                                </h5>
+                                                <div style="overflow-x: auto;">
+                                                    <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden;">
+                                                        <tbody>
+                                                            @foreach($attributes['Ürün Özellikleri'] as $key => $value)
+                                                                @if(!in_array($key, $excludedKeys) && strlen($value) < 200)
+                                                                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                                                                        <td style="padding: 12px 15px; font-weight: 600; color: #4a5568; width: 35%; background: #f7fafc;">
+                                                                            {{ $key }}
+                                                                        </td>
+                                                                        <td style="padding: 12px 15px; color: #2d3748;">
+                                                                            {{ $value }}
+                                                                        </td>
+                                                                    </tr>
+                                                                @endif
+                                                            @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
+                            @endif
                     </div>
                     </div>
                     </div>
@@ -1498,44 +1428,32 @@
                     <div class="reviews-section">
                         <h3 style="color: #2d3748; margin-bottom: 30px;">Müşteri Değerlendirmeleri</h3>
                         
+                        @forelse((isset($product->reviews) ? $product->reviews : []) as $review)
                         <div class="review-item">
                             <div class="review-header">
                                 <div>
-                                    <div class="review-user">Ahmet Y.</div>
-                                    <div class="review-date">15 Ekim 2024</div>
-                    </div>
-                                <div class="review-rating">★★★★★</div>
-                    </div>
-                            <div class="review-content">
-                                Çok kaliteli bir ürün. Beklentilerimi karşıladı ve ötesine geçti. Kesinlikle tavsiye ederim.
-                    </div>
-                </div>
-
-                        <div class="review-item">
-                            <div class="review-header">
-                                <div>
-                                    <div class="review-user">Fatma K.</div>
-                                    <div class="review-date">12 Ekim 2024</div>
-            </div>
-                                <div class="review-rating">★★★★☆</div>
-        </div>
-                            <div class="review-content">
-                                Genel olarak memnunum. Kalite fiyat oranı çok iyi. Hızlı teslimat için teşekkürler.
-                            </div>
-    </div>
-
-                        <div class="review-item">
-                            <div class="review-header">
-                                <div>
-                                    <div class="review-user">Mehmet A.</div>
-                                    <div class="review-date">10 Ekim 2024</div>
+                                    <div class="review-user">{{ $review->user->name ?? 'Anonim' }}</div>
+                                    <div class="review-date">{{ $review->created_at->format('d F Y') }}</div>
                                 </div>
-                                <div class="review-rating">★★★★★</div>
+                                <div class="review-rating">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        @if($i <= $review->rating)
+                                            ★
+                                        @else
+                                            ☆
+                                        @endif
+                                    @endfor
+                                </div>
                             </div>
                             <div class="review-content">
-                                Mükemmel! Tam istediğim gibi. Satıcı da çok ilgili ve yardımcı oldu.
+                                {{ $review->comment }}
                             </div>
                         </div>
+                        @empty
+                        <div class="text-center py-4">
+                            <p class="text-muted">Henüz değerlendirme yapılmamış. İlk yorumu siz yapın!</p>
+                        </div>
+                        @endforelse
                     </div>
                 </div>
 
@@ -1688,11 +1606,25 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    // Update cart count
-                    const cartCount = document.querySelector('.cart-count');
-                    if (cartCount) {
-                        cartCount.textContent = data.cart_count;
+                    // Update cart count badge
+                    // Update cart count - multiple selectors to ensure we find it
+                    const cartCount = document.querySelector('#cartCount');
+                    const cartBadge = document.querySelector('.cart-badge');
+                    const cartCountElement = cartCount || cartBadge;
+                    
+                    if (cartCountElement && data.cart_count !== undefined) {
+                        cartCountElement.textContent = data.cart_count;
+                        cartCountElement.style.display = data.cart_count > 0 ? 'block' : 'none';
                     }
+                    
+                    // Also update any other cart count elements
+                    const allCartCounts = document.querySelectorAll('[id="cartCount"], .cart-badge, [data-cart-count]');
+                    allCartCounts.forEach(element => {
+                        element.textContent = data.cart_count || 0;
+                        if (element.style) {
+                            element.style.display = (data.cart_count > 0) ? 'block' : 'none';
+                        }
+                    });
                     
                     // Show success message
                     showNotification('Ürün sepete eklendi!', 'success');
@@ -1877,4 +1809,5 @@
             }
         });
     </script>
+
 @endsection

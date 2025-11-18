@@ -6,12 +6,18 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    protected $connection = 'catalog_db';
+
     /**
      * Run the migrations.
      */
     public function up(): void
     {
-        Schema::create('categories', function (Blueprint $table) {
+        if (Schema::connection('catalog_db')->hasTable('categories')) {
+            return;
+        }
+        
+        Schema::connection('catalog_db')->create('categories', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->string('slug')->unique();
@@ -25,6 +31,7 @@ return new class extends Migration
             $table->boolean('is_featured')->default(false);
             $table->string('meta_title')->nullable();
             $table->text('meta_description')->nullable();
+            $table->text('meta_keywords')->nullable(); // Eski veriler için
             $table->json('seo_keywords')->nullable();
             $table->json('custom_fields')->nullable(); // Kategoriye özel alanlar
             $table->timestamps();
@@ -40,6 +47,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('categories');
+        Schema::connection('catalog_db')->dropIfExists('categories');
     }
 };

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  * Vendor Model
@@ -13,6 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Vendor extends Model
 {
+    protected $connection = 'products_db';
+    
+    public $incrementing = false;
+    protected $keyType = 'string';
+
     protected $fillable = [
         'user_id',
         'business_name',
@@ -35,15 +41,34 @@ class Vendor extends Model
     ];
 
     protected $casts = [
-        'rating' => 'decimal:3,2',
+        'rating' => 'float',
         'total_orders' => 'integer',
-        'total_sales' => 'decimal:15,2',
+        'total_sales' => 'float',
         'total_products' => 'integer',
         'review_count' => 'integer',
-        'commission_rate' => 'decimal:5,2',
+        'commission_rate' => 'float',
         'settings' => 'array',
         'bank_info' => 'array'
     ];
+
+    /**
+     * Get the vendor's display name (alias for business_name)
+     */
+    public function getNameAttribute()
+    {
+        return $this->business_name;
+    }
+
+    /**
+     * Get vendor slug from business_name
+     */
+    public function getSlugAttribute()
+    {
+        if (empty($this->business_name)) {
+            return Str::slug($this->id);
+        }
+        return Str::slug($this->business_name);
+    }
 
     /**
      * Get the user that owns the vendor

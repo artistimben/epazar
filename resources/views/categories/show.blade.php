@@ -1,566 +1,820 @@
 @extends('layouts.app')
-@section('title', $category->name . ' - Ticaret Marketplace')
-@section('description', $category->description)
+
+@section('title', $category->name . ' - ' . config('app.name'))
+
 @section('styles')
-    <style>
-        :root {
-            --alibaba-orange: #FF6A00;
-            --alibaba-dark-orange: #E55A00;
-            --alibaba-blue: #1890FF;
-            --alibaba-dark-blue: #096DD9;
-            --alibaba-gray: #F5F5F5;
-            --alibaba-dark-gray: #262626;
-            --alibaba-text: #333333;
-            --alibaba-light-gray: #FAFAFA;
-            --alibaba-border: #E8E8E8;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--alibaba-light-gray);
-            color: var(--alibaba-text);
-        }
-        
-        .navbar {
-            background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%) !important;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            border: none;
-        }
-        
-        .navbar-brand {
-            font-weight: 700;
-            font-size: 1.5rem;
-        }
-        
-        .breadcrumb-section {
-            background: white;
-            border-bottom: 1px solid var(--alibaba-border);
-        }
-        
-        .breadcrumb {
-            margin-bottom: 0;
-        }
-        
-        .breadcrumb-item a {
-            color: var(--alibaba-orange);
-            text-decoration: none;
-        }
-        
-        .breadcrumb-item a:hover {
-            text-decoration: underline;
-        }
-        
-        .breadcrumb-item.active {
-            color: var(--alibaba-text);
-        }
-        
-        .category-header {
-            background: white;
-            padding: 2rem 0;
-            border-bottom: 1px solid var(--alibaba-border);
-        }
-        
-        .category-icon {
-            font-size: 3rem;
-            color: var(--alibaba-orange);
-            margin-bottom: 1rem;
-        }
-        
-        .category-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--alibaba-text);
-            margin-bottom: 1rem;
-        }
-        
-        .category-description {
-            font-size: 1.1rem;
-            color: #666;
-            margin-bottom: 1.5rem;
-        }
-        
-        .category-stats {
-            display: flex;
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-        
-        .stat-item {
-            text-align: center;
-        }
-        
-        .stat-number {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--alibaba-orange);
-        }
-        
-        .stat-label {
-            font-size: 0.9rem;
-            color: #666;
-        }
-        
-        .sidebar-card {
-            background: white;
-            border: 1px solid var(--alibaba-border);
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            margin-bottom: 1.5rem;
-        }
-        
-        .sidebar-card .card-header {
-            background: var(--alibaba-gray);
-            border-bottom: 1px solid var(--alibaba-border);
-            font-weight: 600;
-            color: var(--alibaba-text);
-        }
-        
-        .sidebar-card .list-unstyled li {
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        
-        .sidebar-card .list-unstyled li:last-child {
-            border-bottom: none;
-        }
-        
-        .sidebar-card .list-unstyled a {
-            color: var(--alibaba-text);
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-        
-        .sidebar-card .list-unstyled a:hover {
-            color: var(--alibaba-orange);
-        }
-        
-        .product-card {
-            transition: all 0.3s ease;
-            height: 100%;
-            border: 1px solid var(--alibaba-border);
-            border-radius: 8px;
-            background: white;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-        
-        .product-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-            border-color: var(--alibaba-orange);
-        }
-        
-        .card-img-top {
-            height: 200px;
-            object-fit: cover;
-            border-radius: 8px 8px 0 0;
-            transition: transform 0.3s ease;
-        }
-        
-        .card-img-top-container a:hover .card-img-top {
-            transform: scale(1.05);
-        }
-        
-        .card-body {
-            padding: 1.25rem;
-        }
-        
-        .card-title {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--alibaba-text);
-            margin-bottom: 0.5rem;
-            line-height: 1.4;
-        }
-        
-        .card-text {
-            font-size: 0.875rem;
-            color: #666;
-            line-height: 1.4;
-        }
-        
-        .price {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--alibaba-orange);
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, var(--alibaba-orange) 0%, var(--alibaba-dark-orange) 100%);
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            padding: 0.75rem 1.5rem;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-primary:hover {
-            background: linear-gradient(135deg, var(--alibaba-dark-orange) 0%, #CC4A00 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(255, 106, 0, 0.3);
-        }
-        
-        .btn-outline-success {
-            border-color: #52C41A;
-            color: #52C41A;
-            border-radius: 6px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-        
-        .btn-outline-success:hover {
-            background-color: #52C41A;
-            border-color: #52C41A;
-            transform: translateY(-2px);
-        }
-        
-        .rating {
-            margin-bottom: 0.75rem;
-        }
-        
-        .rating .bi-star-fill {
-            color: #FFD700;
-        }
-        
-        .pagination .page-link {
-            color: var(--alibaba-orange);
-            border-color: var(--alibaba-border);
-        }
-        
-        .pagination .page-item.active .page-link {
-            background-color: var(--alibaba-orange);
-            border-color: var(--alibaba-orange);
-        }
-        
-        .pagination .page-link:hover {
-            color: var(--alibaba-dark-orange);
-            background-color: var(--alibaba-gray);
-            border-color: var(--alibaba-border);
-        }
-        
-        .footer {
-            background: var(--alibaba-dark-gray);
-            color: white;
-            padding: 3rem 0 2rem;
-        }
-        
-        .footer h5 {
-            color: var(--alibaba-orange);
-            font-weight: 700;
-            margin-bottom: 1rem;
-        }
-        
-        .container {
-            max-width: 1200px;
-        }
-        
-        /* Accordion Custom Styles */
-        .accordion-button {
-            background-color: var(--alibaba-light-gray);
-            border: none;
-            padding: 1rem 1.25rem;
-            font-size: 0.95rem;
-            transition: all 0.3s ease;
-        }
-        
-        .accordion-button:not(.collapsed) {
-            background-color: var(--alibaba-orange);
-            color: white;
-            box-shadow: none;
-        }
-        
-        .accordion-button:focus {
-            box-shadow: 0 0 0 0.25rem rgba(255, 106, 0, 0.25);
-        }
-        
-        .accordion-button::after {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23FF6A00'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
-            transition: transform 0.3s ease;
-        }
-        
-        .accordion-button:not(.collapsed)::after {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
-        }
-        
-        .accordion-body {
-            background-color: white;
-            border-top: 1px solid var(--alibaba-border);
-        }
-        
-        .accordion-item {
-            border: 1px solid var(--alibaba-border);
-            margin-bottom: 0.5rem;
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        
-        .accordion-item:last-child {
-            margin-bottom: 0;
-        }
-        
-        .accordion-body a:hover {
-            color: var(--alibaba-orange) !important;
-        }
-        
-        .accordion-body a:hover i {
-            color: var(--alibaba-orange) !important;
-        }
-    </style>
+<style>
+    .category-header {
+        background: linear-gradient(135deg, var(--theme-primary), var(--theme-primary-dark));
+        padding: 10px 0;
+        margin-bottom: 20px;
+    }
+    
+    .category-title {
+        color: white;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    
+    .category-breadcrumb {
+        color: rgba(255,255,255,0.9);
+        font-size: 0.8rem;
+        margin-bottom: 5px;
+    }
+    
+    .category-breadcrumb a {
+        color: white;
+        text-decoration: none;
+    }
+    
+    .category-breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    
+    .filter-sidebar {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        padding: 16px;
+        position: sticky;
+        top: 100px;
+    }
+    
+    /* Accordion Style - Hepsiburada Tarzı */
+    .filter-accordion {
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 0;
+    }
+    
+    .filter-accordion:last-child {
+        border-bottom: none;
+    }
+    
+    .filter-accordion-btn {
+        width: 100%;
+        background: none;
+        border: none;
+        padding: 12px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1f2937;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+    
+    .filter-accordion-btn:hover {
+        color: var(--theme-primary);
+    }
+    
+    .filter-accordion-btn i.bi-chevron-down {
+        font-size: 0.75rem;
+        transition: transform 0.3s;
+    }
+    
+    .filter-accordion-btn[aria-expanded="true"] i.bi-chevron-down {
+        transform: rotate(180deg);
+    }
+    
+    .filter-accordion-content {
+        padding: 12px 0 16px 16px;
+    }
+    
+    .form-check {
+        margin-bottom: 8px;
+        font-size: 0.85rem;
+    }
+    
+    .form-check-label {
+        color: #4b5563;
+        cursor: pointer;
+        font-weight: 400;
+    }
+    
+    .form-check-input {
+        cursor: pointer;
+    }
+    
+    .category-filter-link {
+        display: block;
+        padding: 8px 0;
+        color: #4b5563;
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: color 0.2s;
+    }
+    
+    .category-filter-link:hover {
+        color: var(--theme-primary);
+    }
+    
+    /* Brand Filter Search */
+    .brand-item {
+        margin-bottom: 6px;
+        display: block;
+    }
+    
+    /* Scrollbar Styling */
+    .filter-accordion-content div::-webkit-scrollbar {
+        width: 4px;
+    }
+    
+    .filter-accordion-content div::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 4px;
+    }
+    
+    .subcategory-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-bottom: 10px;
+        background: white;
+    }
+    
+    .subcategory-card:hover {
+        background-color: var(--theme-primary-light);
+        border-color: var(--theme-primary);
+        transform: translateX(5px);
+    }
+    
+    .subcategory-img {
+        width: 50px;
+        height: 50px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #f5f5f5, #e0e0e0);
+    }
+    
+    .subcategory-info {
+        flex: 1;
+    }
+    
+    .subcategory-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+    
+    .subcategory-count {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+    }
+    
+    .modern-product-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    .modern-product-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-5px);
+    }
+    
+    .modern-product-card > a {
+        text-decoration: none;
+        color: inherit;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .modern-product-card > a:hover {
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .product-image-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 75%;
+        overflow: hidden;
+        background: #f8f9fa;
+    }
+    
+    .product-image-wrapper img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+    
+    .modern-product-card:hover .product-image-wrapper img {
+        transform: scale(1.05);
+    }
+    
+    .product-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: var(--theme-primary);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        z-index: 2;
+    }
+    
+    .product-actions {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        opacity: 0;
+        transform: translateX(10px);
+        transition: all 0.3s ease;
+    }
+    
+    .modern-product-card:hover .product-actions {
+        opacity: 1;
+        transform: translateX(0);
+    }
+    
+    .action-btn {
+        background: white;
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+        background: var(--theme-primary);
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .product-info {
+        padding: 15px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .product-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        line-height: 1.4;
+        height: 2.8em;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    
+    .product-price-section {
+        margin-top: auto;
+        margin-bottom: 12px;
+    }
+    
+    .product-price {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--theme-primary);
+    }
+    
+    .product-old-price {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-decoration: line-through;
+        margin-right: 8px;
+    }
+    
+    .product-cart-btn {
+        width: 100%;
+        padding: 10px;
+        background: var(--theme-primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .product-cart-btn:hover {
+        background: var(--theme-primary-dark);
+        transform: translateY(-2px);
+    }
+    
+    .sort-bar {
+        background: white;
+        border-radius: 12px;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .result-count {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+    
+    .result-count strong {
+        color: var(--theme-primary);
+    }
+</style>
 @endsection
 
 @section('content')
-    <!-- Navigation (Top menu) -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand" href="/">Ticaret Marketplace</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">Ana Sayfa</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/categories">Kategoriler</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/catalog">Ürünler</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Breadcrumb Section -->
-    <section class="breadcrumb-section py-3">
-        <div class="container">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/">Ana Sayfa</a></li>
-                    <li class="breadcrumb-item"><a href="/categories">Kategoriler</a></li>
-                    <li class="breadcrumb-item active" aria-current="page"><?= $category->name ?></li>
-                </ol>
-            </nav>
-        </div>
-    </section>
-
     <!-- Category Header -->
-    <section class="category-header">
+    <div class="category-header" style="margin-top: 20px;">
         <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-8">
-                    <div class="category-icon">
-                        <i class="bi <?= $category->icon ?>"></i>
-                    </div>
-                    <h1 class="category-title"><?= $category->name ?></h1>
-                    <p class="category-description"><?= $category->description ?></p>
-                    <div class="category-stats">
-                        <div class="stat-item">
-                            <div class="stat-number"><?= $category->products_count ?></div>
-                            <div class="stat-label">Ürün</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number"><?= count($category->subcategories) ?></div>
-                            <div class="stat-label">Alt Kategori</div>
-                        </div>
-                        <div class="stat-item">
-                            <div class="stat-number"><?= count($products) ?></div>
-                            <div class="stat-label">Gösterilen</div>
-                        </div>
-                    </div>
-                </div>
+            <div class="category-breadcrumb mb-2">
+                <a href="{{ route('home') }}">Ana Sayfa</a> / 
+                <a href="#">Kategoriler</a> / 
+                <span>{{ $category->name }}</span>
             </div>
+            <h1 class="category-title">{{ $category->name }}</h1>
+            @if($category->description)
+            <p class="text-white mt-2" style="opacity: 0.9;">{{ $category->description }}</p>
+            @endif
         </div>
-    </section>
+    </div>
 
-    <!-- Products Section -->
-    <section class="py-5">
-        <div class="container">
-            <div class="row">
-                <!-- Sidebar -->
-                <div class="col-lg-3">
-                    <div class="sidebar-card">
-                        <div class="card-header">
-                            <h5><i class="bi bi-list-ul me-2"></i>Alt Kategoriler</h5>
-                        </div>
-                        <div class="card-body p-0">
-                            <div class="accordion" id="categoryAccordion">
-                                <?php foreach ($category->subcategories as $index => $subcategory): ?>
-                                <div class="accordion-item border-0">
-                                    <h2 class="accordion-header" id="heading<?= $index ?>">
-                                        <button class="accordion-button collapsed fw-bold text-primary" 
-                                                type="button" 
-                                                data-bs-toggle="collapse" 
-                                                data-bs-target="#collapse<?= $index ?>" 
-                                                aria-expanded="false" 
-                                                aria-controls="collapse<?= $index ?>">
-                                            <div class="d-flex justify-content-between align-items-center w-100 me-3">
-                                                <span><?= $subcategory->name ?></span>
-                                                <span class="badge bg-primary ms-2"><?= $subcategory->products_count ?></span>
-                                            </div>
-                                        </button>
-                                    </h2>
-                                    <div id="collapse<?= $index ?>" 
-                                         class="accordion-collapse collapse" 
-                                         aria-labelledby="heading<?= $index ?>" 
-                                         data-bs-parent="#categoryAccordion">
-                                        <div class="accordion-body pt-0">
-                                            <?php if (isset($subcategory->sub_subcategories) && !empty($subcategory->sub_subcategories)): ?>
-                                            <ul class="list-unstyled">
-                                                <?php foreach ($subcategory->sub_subcategories as $sub_subcategory): ?>
-                                                <li class="mb-2">
-                                                    <a href="/category/<?= $subcategory->slug ?>/<?= \Illuminate\Support\Str::slug($sub_subcategory) ?>" class="text-decoration-none text-dark small d-flex align-items-center">
-                                                        <i class="bi bi-chevron-right me-2 text-muted" style="font-size: 0.7rem;"></i>
-                                                        <?= $sub_subcategory ?>
-                                                    </a>
-                                                </li>
-                                                <?php endforeach; ?>
-                                            </ul>
-                                            <?php else: ?>
-                                            <p class="text-muted small mb-0">Alt kategori bulunmuyor.</p>
-                                            <?php endif; ?>
-                                        </div>
-                                    </div>
+    <div class="container mb-5">
+    <div class="row">
+        <!-- Sol Panel - Filtreler (Hepsiburada Tarzı) -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="filter-sidebar">
+                <!-- Filtre Başlık -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0" style="font-weight: 700; font-size: 0.95rem;">
+                        <i class="bi bi-funnel me-2"></i>Filtreler
+                    </h6>
+                    <a href="{{ route('categories.show', $category->slug) }}" class="text-muted" style="font-size: 0.8rem; text-decoration: none;">
+                        <i class="bi bi-x-circle me-1"></i>Temizle
+                    </a>
+                </div>
+
+                <form method="GET" id="filterForm">
+                    <!-- Hızlı Teslimat -->
+                    <div class="filter-accordion">
+                        <button class="filter-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#fastDelivery">
+                            <i class="bi bi-circle text-muted" style="font-size: 0.5rem;"></i>
+                            <span>Hızlı Teslimat</span>
+                            <i class="bi bi-chevron-down ms-auto"></i>
+                        </button>
+                        <div class="collapse show" id="fastDelivery">
+                            <div class="filter-accordion-content">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="in_stock" value="1" 
+                                        id="inStock" {{ request('in_stock') ? 'checked' : '' }} onchange="this.form.submit()">
+                                    <label class="form-check-label" for="inStock">
+                                        Stokta Olanlar
+                                    </label>
                                 </div>
-                                <?php endforeach; ?>
                             </div>
                         </div>
                     </div>
-                    
-                    <div class="sidebar-card">
-                        <div class="card-header">
-                            <h5><i class="bi bi-funnel me-2"></i>Filtreler</h5>
+
+                    <!-- Marka -->
+                    @if($brands && count($brands) > 0)
+                    <div class="filter-accordion">
+                        <button class="filter-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#brandFilter">
+                            <i class="bi bi-circle text-muted" style="font-size: 0.5rem;"></i>
+                            <span>Marka</span>
+                            <i class="bi bi-chevron-down ms-auto"></i>
+                        </button>
+                        <div class="collapse show" id="brandFilter">
+                            <div class="filter-accordion-content">
+                                <input type="text" class="form-control form-control-sm mb-2" placeholder="🔍 Filtrele" id="brandSearch" style="font-size: 0.85rem;">
+                                <div style="max-height: 200px; overflow-y: auto;">
+                                    @foreach($brands->take(10) as $brand)
+                                    <div class="form-check brand-item">
+                                        <input class="form-check-input" type="radio" name="brand" value="{{ $brand->business_name }}" 
+                                            id="brand{{ $loop->index }}" 
+                                            {{ request('brand') == $brand->business_name ? 'checked' : '' }}
+                                            onchange="this.form.submit()">
+                                        <label class="form-check-label" for="brand{{ $loop->index }}">
+                                            {{ $brand->business_name }} <span class="text-muted">({{ $brand->product_count }})</span>
+                                        </label>
+                                    </div>
+                                    @endforeach
+                                </div>
+                            </div>
                         </div>
-                        <div class="card-body">
-                            <form method="GET" action="/category/<?= $category->slug ?>">
-                                <div class="mb-3">
-                                    <label class="form-label">Fiyat Aralığı</label>
-                                    <div class="row g-2">
-                                        <div class="col-6">
-                                            <input type="number" step="0.01" name="price_min" value="<?= htmlspecialchars($_GET['price_min'] ?? '') ?>" class="form-control form-control-sm" placeholder="Min">
-                                        </div>
-                                        <div class="col-6">
-                                            <input type="number" step="0.01" name="price_max" value="<?= htmlspecialchars($_GET['price_max'] ?? '') ?>" class="form-control form-control-sm" placeholder="Max">
-                                        </div>
+                    </div>
+                    @endif
+
+                    <!-- Fiyat -->
+                    @if($priceRange && $priceRange->min_price !== null)
+                    <div class="filter-accordion">
+                        <button class="filter-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#priceFilter">
+                            <i class="bi bi-circle text-muted" style="font-size: 0.5rem;"></i>
+                            <span>Fiyat</span>
+                            <i class="bi bi-chevron-down ms-auto"></i>
+                        </button>
+                        <div class="collapse show" id="priceFilter">
+                            <div class="filter-accordion-content">
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <input type="number" class="form-control form-control-sm" 
+                                            name="price_min" 
+                                            placeholder="Min ₺" 
+                                            value="{{ request('price_min') }}"
+                                            style="font-size: 0.85rem;">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" class="form-control form-control-sm" 
+                                            name="price_max" 
+                                            placeholder="Max ₺" 
+                                            value="{{ request('price_max') }}"
+                                            style="font-size: 0.85rem;">
                                     </div>
                                 </div>
+                                <button type="submit" class="btn btn-sm w-100" style="background: var(--theme-primary); color: white; font-size: 0.85rem;">
+                                    Uygula
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
 
-                                <?php if(isset($filterableAttributes) && count($filterableAttributes)): ?>
-                                <?php foreach($filterableAttributes as $attr): ?>
-                                    <div class="mb-3">
-                                        <label class="form-label"><?= $attr->name ?></label>
-                                        <?php if(in_array($attr->type, ['select','multiselect'])): ?>
-                                            <select class="form-select form-select-sm" name="attr_<?= $attr->id ?><?= $attr->type==='multiselect' ? '[]' : '' ?>" <?= $attr->type==='multiselect' ? 'multiple' : '' ?>>
-                                                <option value="">Seçiniz</option>
-                                                <?php foreach(($attr->options ?? []) as $opt): ?>
-                                                    <?php $selected = isset($_GET['attr_'.$attr->id]) && ((is_array($_GET['attr_'.$attr->id]) && in_array($opt, $_GET['attr_'.$attr->id])) || $_GET['attr_'.$attr->id] === $opt); ?>
-                                                    <option value="<?= htmlspecialchars($opt) ?>" <?= $selected ? 'selected' : '' ?>><?= $opt ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        <?php elseif($attr->type === 'number'): ?>
-                                            <input type="number" name="attr_<?= $attr->id ?>" value="<?= htmlspecialchars($_GET['attr_'.$attr->id] ?? '') ?>" class="form-control form-control-sm">
-                                        <?php elseif($attr->type === 'boolean'): ?>
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="1" id="attr_<?= $attr->id ?>" name="attr_<?= $attr->id ?>" <?= (($_GET['attr_'.$attr->id] ?? '')==='1') ? 'checked' : '' ?>>
-                                                <label class="form-check-label" for="attr_<?= $attr->id ?>">Evet</label>
-                                            </div>
-                                        <?php else: ?>
-                                            <input type="text" name="attr_<?= $attr->id ?>" value="<?= htmlspecialchars($_GET['attr_'.$attr->id] ?? '') ?>" class="form-control form-control-sm">
-                                        <?php endif; ?>
+                    <!-- Ürün Özellikleri (Dinamik) -->
+                    @if(isset($filterAttributes) && count($filterAttributes) > 0)
+                        @foreach($filterAttributes as $attrName => $attrValues)
+                        @php
+                            // Attribute key için clean ID oluştur
+                            $attrKey = 'attr_' . str_replace(' ', '_', strtolower($attrName));
+                            $collapseId = 'filter_' . str_replace([' ', '.', ',', '/', '\\', '(', ')'], '_', strtolower($attrName));
+                        @endphp
+                        <div class="filter-accordion">
+                            <button class="filter-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#{{ $collapseId }}">
+                                <i class="bi bi-circle text-muted" style="font-size: 0.5rem;"></i>
+                                <span>{{ $attrName }}</span>
+                                <i class="bi bi-chevron-down ms-auto"></i>
+                            </button>
+                            <div class="collapse" id="{{ $collapseId }}">
+                                <div class="filter-accordion-content">
+                                    <div style="max-height: 200px; overflow-y: auto;">
+                                        @foreach($attrValues as $attrValue)
+                                        <div class="form-check brand-item">
+                                            <input class="form-check-input" type="radio" name="{{ $attrKey }}" 
+                                                value="{{ $attrValue }}" 
+                                                id="{{ $collapseId }}_{{ $loop->index }}" 
+                                                {{ request($attrKey) == $attrValue ? 'checked' : '' }}
+                                                onchange="this.form.submit()">
+                                            <label class="form-check-label" for="{{ $collapseId }}_{{ $loop->index }}">
+                                                {{ $attrValue }}
+                                            </label>
+                                        </div>
+                                        @endforeach
                                     </div>
-                                <?php endforeach; ?>
-                                <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    @endif
 
-                                <button class="btn btn-primary btn-sm w-100">Filtrele</button>
+                    <!-- Alt Kategoriler -->
+                    @if($children && count($children) > 0)
+                    <div class="filter-accordion">
+                        <button class="filter-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#categories">
+                            <i class="bi bi-circle text-muted" style="font-size: 0.5rem;"></i>
+                            <span>Kategoriler</span>
+                            <i class="bi bi-chevron-down ms-auto"></i>
+                        </button>
+                        <div class="collapse show" id="categories">
+                            <div class="filter-accordion-content">
+                                @foreach($children->take(8) as $child)
+                                <a href="{{ route('categories.show', $child->slug) }}" class="category-filter-link">
+                                    {{ $child->name }} <span class="text-muted">({{ $child->product_count ?? 0 }})</span>
+                                </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ Panel - Ürünler -->
+        <div class="col-lg-9 col-md-8">
+                <!-- Sıralama Çubuğu -->
+                <div class="sort-bar">
+                    <div class="result-count">
+                    <strong>{{ $products->total() }}</strong> ürün bulundu
+            </div>
+                    <form method="GET" class="d-flex align-items-center gap-2">
+                                @foreach(request()->except(['sort', 'order']) as $key => $value)
+                                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                                @endforeach
+                                
+                        <label class="mb-0 me-2" style="font-size: 0.85rem; color: var(--text-secondary);">Sırala:</label>
+                                <select name="sort" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                                    <option value="created_at" {{ request('sort') == 'created_at' ? 'selected' : '' }}>En Yeni</option>
+                                    <option value="price" {{ request('sort') == 'price' ? 'selected' : '' }}>Fiyat</option>
+                                    <option value="name" {{ request('sort') == 'name' ? 'selected' : '' }}>İsim</option>
+                                </select>
+                                
+                                <select name="order" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                                    <option value="asc" {{ request('order') == 'asc' ? 'selected' : '' }}>Artan</option>
+                                    <option value="desc" {{ request('order') == 'desc' ? 'selected' : '' }}>Azalan</option>
+                                </select>
                             </form>
-                        </div>
-                    </div>
-                </div>
+            </div>
 
-                <!-- Products Grid -->
-                <div class="col-lg-9">
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h3><?= $category->name ?> Ürünleri</h3>
-                        <div class="d-flex gap-2">
-                            <select class="form-select form-select-sm" style="width: auto;">
-                                <option>En Yeni</option>
-                                <option>En Popüler</option>
-                                <option>Fiyat (Düşük → Yüksek)</option>
-                                <option>Fiyat (Yüksek → Düşük)</option>
-                                <option>En Çok Satan</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div class="row g-4">
-                        <?php foreach ($products as $product): ?>
-                        <div class="col-lg-4 col-md-6">
-                            <div class="card product-card h-100">
-                                <div class="card-img-top-container">
-                                    <a href="/urun/<?= $product->slug ?? createSlug($product->name) ?>-<?= $product->id ?>" class="d-block">
-                                        <img src="<?= $product->image_url ?>" 
-                                             alt="<?= $product->name ?>" 
-                                             class="card-img-top">
-                                    </a>
+            <!-- Ürün Grid -->
+            @if($products->count() > 0)
+            <div class="row g-3">
+                @foreach($products as $product)
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="modern-product-card">
+                            @php
+                                // Vendor slug oluştur - eğer business_name yoksa vendor ID kullan
+                                if ($product->vendor && $product->vendor->business_name) {
+                                    $vendorSlug = \Illuminate\Support\Str::slug($product->vendor->business_name);
+                                } elseif ($product->vendor && $product->vendor->id) {
+                                    $vendorSlug = 'vendor-' . $product->vendor->id;
+                                } elseif ($product->vendor_id) {
+                                    $vendorSlug = 'vendor-' . $product->vendor_id;
+                                } else {
+                                    $vendorSlug = 'vendor-unknown';
+                                }
+                            @endphp
+                            <a href="{{ route('products.show', [$vendorSlug, $product->slug]) }}" class="text-decoration-none" style="display: block; color: inherit;">
+                            <div class="product-image-wrapper">
+                            @php
+                                $imageUrl = null;
+                                if ($product->main_image) {
+                                    if (str_starts_with($product->main_image, 'http')) {
+                                        $imageUrl = $product->main_image;
+                                    } else {
+                                        $imageUrl = asset('storage/' . $product->main_image);
+                                    }
+                                }
+                            @endphp
+                            
+                            @if($imageUrl)
+                            <img src="{{ $imageUrl }}" 
+                                 alt="{{ $product->name }}"
+                                     onerror="this.src='https://via.placeholder.com/300x300/f8f9fa/6c757d?text=No+Image'">
+                                @else
+                                <img src="https://via.placeholder.com/300x300/f8f9fa/6c757d?text=No+Image" alt="{{ $product->name }}">
+                                @endif
+                                
+                                @if($product->stock_quantity > 0)
+                                <span class="product-badge">Stokta</span>
+                            @else
+                                <span class="product-badge" style="background: #dc3545;">Tükendi</span>
+                                @endif
+                                
+                                <div class="product-actions">
+                                    <button class="action-btn" title="Favorilere Ekle" type="button" onclick="event.preventDefault(); event.stopPropagation();">
+                                        <i class="bi bi-heart"></i>
+                                    </button>
+                                    <button class="action-btn" title="Hızlı Görünüm" type="button" onclick="event.preventDefault(); event.stopPropagation();">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
                                 </div>
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title"><?= $product->name ?></h5>
-                                    <p class="card-text text-muted"><?= $product->short_description ?></p>
-                                    <div class="rating mb-2">
-                                        <?php for($j = 1; $j <= 5; $j++): ?>
-                                            <i class="bi bi-star-fill text-warning"></i>
-                                        <?php endfor; ?>
-                                        <span class="ms-2 text-muted">(<?= $product->rating ?>)</span>
-                                    </div>
-                                    <div class="price mb-3">
-                                        <strong class="text-primary"><?= number_format($product->price) ?> ₺</strong>
-                                        <?php if ($product->compare_price > $product->price): ?>
-                                            <small class="text-muted text-decoration-line-through ms-2"><?= number_format($product->compare_price) ?> ₺</small>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="vendor-info mb-3">
-                                        <small class="text-muted">Satıcı: <?= $product->vendor_name ?></small>
-                                    </div>
-                                    <div class="mt-auto">
-                                        <div class="d-grid gap-2">
-                                            <a href="/urun/<?= $product->slug ?? createSlug($product->name) ?>-<?= $product->id ?>" class="btn btn-primary">
-                                                <i class="bi bi-eye me-2"></i>Detayları Gör
-                                            </a>
-                                            <button class="btn btn-outline-success add-to-cart" data-product-id="<?= $product->id ?>">
-                                                <i class="bi bi-cart-plus me-2"></i>Sepete Ekle
-                                            </button>
-                                        </div>
+                            </div>
+                            
+                            <div class="product-info">
+                                <h6 class="product-title">{{ $product->name }}</h6>
+                                
+                                <div class="product-price-section">
+                                    @php
+                                        $productCurrency = $product->currency ?? 'TRY';
+                                        if ($productCurrency !== 'TRY') {
+                                            $displayPrice = \App\Helpers\CurrencyHelper::convert($product->price, $productCurrency, 'TRY');
+                                            $displayComparePrice = $product->compare_price ? \App\Helpers\CurrencyHelper::convert($product->compare_price, $productCurrency, 'TRY') : null;
+                                        } else {
+                                            $displayPrice = $product->price;
+                                            $displayComparePrice = $product->compare_price;
+                                        }
+                                    @endphp
+                                    @if($displayComparePrice && $displayComparePrice > $displayPrice)
+                                    <span class="product-old-price">
+                                        {{ number_format($displayComparePrice, 2, ',', '.') }} ₺
+                                    </span>
+                                    @endif
+                                    <div class="product-price">
+                                        {{ number_format($displayPrice, 2, ',', '.') }} ₺
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <?php endforeach; ?>
-                    </div>
+                            </a>
 
-                    <!-- Pagination -->
-                    <nav aria-label="Page navigation" class="mt-5">
-                        <ul class="pagination justify-content-center">
-                            <li class="page-item disabled"><a class="page-link" href="#">Önceki</a></li>
-                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
-                            <li class="page-item"><a class="page-link" href="#">2</a></li>
-                            <li class="page-item"><a class="page-link" href="#">3</a></li>
-                            <li class="page-item"><a class="page-link" href="#">Sonraki</a></li>
-                        </ul>
-                    </nav>
-                </div>
+                                @if($product->stock_quantity > 0)
+                                <button class="product-cart-btn add-to-cart" data-product-id="{{ $product->id }}" style="margin: 0 15px 15px 15px;">
+                                    <i class="bi bi-cart-plus"></i> Sepete Ekle
+                                </button>
+                                @else
+                                <button class="product-cart-btn" style="background: #6c757d; cursor: not-allowed; margin: 0 15px 15px 15px;" disabled>
+                                    <i class="bi bi-x-circle"></i> Stokta Yok
+                                </button>
+                                @endif
+                        </div>
+                    </div>
+                    @endforeach
+            </div>
+
+            <!-- Pagination -->
+            @if($products->hasPages())
+            <div class="mt-4 d-flex justify-content-center">
+                {{ $products->links() }}
+            </div>
+            @endif
+
+            @else
+                <div class="alert alert-info" style="border-radius: 12px; border-left: 4px solid var(--theme-primary);">
+                <i class="bi bi-info-circle"></i> Bu kategoride ürün bulunamadı.
+            </div>
+            @endif
             </div>
         </div>
-    </section>
+    </div>
 
+    <!-- Marka Arama JavaScript -->
     <script>
-        // Add to cart functionality
-        document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('add-to-cart') || e.target.closest('.add-to-cart')) {
-                e.preventDefault();
-                const button = e.target.classList.contains('add-to-cart') ? e.target : e.target.closest('.add-to-cart');
-                const productId = button.dataset.productId;
-                alert('Ürün sepete eklendi! Ürün ID: ' + productId);
+        // Marka filtresi arama
+        document.addEventListener('DOMContentLoaded', function() {
+            const brandSearch = document.getElementById('brandSearch');
+            if (brandSearch) {
+                brandSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    const brandItems = document.querySelectorAll('.brand-item');
+                    
+                    brandItems.forEach(item => {
+                        const brandName = item.querySelector('label').textContent.toLowerCase();
+                        if (brandName.includes(searchTerm)) {
+                            item.style.display = 'block';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
             }
         });
+
+        // Add to cart functionality - Sadece bu sayfada tanımlı değilse ekle
+        if (!window.cartEventListenerAdded) {
+            window.cartEventListenerAdded = true;
+            
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('button.add-to-cart') || e.target.closest('button.add-to-cart')) {
+                    e.preventDefault();
+                    e.stopPropagation(); // Link tıklamasını ve diğer event listener'ları durdur
+                    
+                    const button = e.target.matches('button.add-to-cart') ? e.target : e.target.closest('button.add-to-cart');
+                    
+                    // Buton zaten disabled ise işlemi durdur
+                    if (button.disabled || button.dataset.processing === 'true') {
+                        return;
+                    }
+                    
+                    const productId = button.dataset.productId;
+                    
+                    // Disable button temporarily
+                    button.disabled = true;
+                    button.dataset.processing = 'true';
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '<i class="bi bi-hourglass-split"></i> Ekleniyor...';
+                    
+                    // Add to cart via AJAX
+                    fetch('/cart/add', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                        },
+                        body: JSON.stringify({
+                            product_id: productId,
+                            quantity: 1
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update cart count - multiple selectors to ensure we find it
+                            const cartCount = document.querySelector('#cartCount');
+                            const cartBadge = document.querySelector('.cart-badge');
+                            const cartCountElement = cartCount || cartBadge;
+                            
+                            if (cartCountElement && data.cart_count !== undefined) {
+                                cartCountElement.textContent = data.cart_count;
+                                cartCountElement.style.display = data.cart_count > 0 ? 'block' : 'none';
+                            }
+                            
+                            // Also update any other cart count elements
+                            const allCartCounts = document.querySelectorAll('[id="cartCount"], .cart-badge, [data-cart-count]');
+                            allCartCounts.forEach(element => {
+                                element.textContent = data.cart_count || 0;
+                                if (element.style) {
+                                    element.style.display = (data.cart_count > 0) ? 'block' : 'none';
+                                }
+                            });
+                            
+                            // Show success message
+                            showNotification('Ürün sepete eklendi!', 'success');
+                            
+                            // Reset button with success state
+                            button.innerHTML = '<i class="bi bi-check-circle"></i> Sepete Eklendi';
+                            button.style.background = '#10b981';
+                            setTimeout(() => {
+                                button.innerHTML = originalText;
+                                button.style.background = '';
+                                button.disabled = false;
+                                button.dataset.processing = 'false';
+                            }, 2000);
+                        } else {
+                            showNotification('Hata: ' + data.message, 'error');
+                            button.innerHTML = originalText;
+                            button.disabled = false;
+                            button.dataset.processing = 'false';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showNotification('Bir hata oluştu', 'error');
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                        button.dataset.processing = 'false';
+                    });
+                }
+            });
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+            notification.style.cssText = `
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 300px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
     </script>
+
+    <style>
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+    </style>
 @endsection

@@ -12,6 +12,12 @@ return [
             'lock_connection' => 'default',
         ],
         
+        'session' => [
+            'driver' => 'redis',
+            'connection' => 'session',
+            'lock_connection' => 'default',
+        ],
+        
         'database' => [
             'driver' => 'database',
             'table' => 'cache',

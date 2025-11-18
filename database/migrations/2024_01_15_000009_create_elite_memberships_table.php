@@ -11,10 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('elite_memberships', function (Blueprint $table) {
+        Schema::connection('users_db')->create('elite_memberships', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade');
-            $table->enum('tier', ['bronze', 'silver', 'gold', 'platinum'])->default('bronze');
+            $table->uuid('user_id');
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+            $table->enum('tier', ['bronze', 'silver', 'gold', 'platinum', 'elite'])->default('bronze');
             $table->integer('points')->default(0);
             $table->decimal('lifetime_spending', 10, 2)->default(0);
             $table->timestamp('tier_expires_at')->nullable();
@@ -32,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('elite_memberships');
+        Schema::connection('users_db')->dropIfExists('elite_memberships');
     }
 };

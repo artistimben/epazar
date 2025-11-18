@@ -1,0 +1,534 @@
+# GraphQL Schema for E-Ticaret Marketplace
+
+# User Types
+type User {
+    id: ID!
+    name: String!
+    email: String!
+    slug: String
+    phone: String
+    role: String!
+    is_active: Boolean!
+    email_verified_at: DateTime
+    last_login_at: DateTime
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Computed fields
+    stats: UserStats
+    credits: UserCredits
+    elite_membership: EliteMembership
+    recent_activity: [ActivityLog!]!
+    orders: [Order!]!
+}
+
+type UserStats {
+    total_orders: Int!
+    total_spent: Float!
+    credit_balance: Float!
+    elite_member: Boolean!
+    last_login: DateTime
+}
+
+type UserCredits {
+    user_id: ID!
+    balance: Float!
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+type EliteMembership {
+    user_id: ID!
+    is_active: Boolean!
+    expires_at: DateTime
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+type ActivityLog {
+    id: ID!
+    user_id: ID!
+    action: String!
+    description: String
+    ip_address: String
+    user_agent: String
+    created_at: DateTime!
+}
+
+# Product Types
+type Product {
+    id: ID!
+    name: String!
+    slug: String!
+    description: String!
+    short_description: String
+    price: Float!
+    compare_price: Float
+    sku: String
+    barcode: String
+    vendor_id: ID!
+    category_id: ID!
+    is_active: Boolean!
+    is_featured: Boolean!
+    stock_quantity: Int!
+    total_sales: Int!
+    view_count: Int!
+    weight: Float
+    dimensions: String
+    tags: String
+    meta_title: String
+    meta_description: String
+    main_image: String
+    gallery_images: [String!]!
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Relationships
+    vendor: User
+    category: Category
+    variants: [ProductVariant!]!
+    attributes: [ProductAttribute!]!
+    reviews: [Review!]!
+    related_products: [Product!]!
+    
+    # Computed fields
+    stats: ProductStats
+    is_in_stock: Boolean!
+    discount_percentage: Float
+    final_price: Float!
+}
+
+type ProductVariant {
+    id: ID!
+    product_id: ID!
+    name: String!
+    sku: String
+    price: Float
+    compare_price: Float
+    stock_quantity: Int!
+    weight: Float
+    dimensions: String
+    attributes: String
+    is_active: Boolean!
+    sort_order: Int
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+type ProductAttribute {
+    id: ID!
+    product_id: ID!
+    attribute_id: ID!
+    name: String!
+    type: String!
+    value: String!
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+type Review {
+    id: ID!
+    product_id: ID!
+    user_id: ID!
+    rating: Int!
+    title: String
+    comment: String
+    is_approved: Boolean!
+    helpful_count: Int!
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Relationships
+    user: User
+    product: Product
+}
+
+type ProductStats {
+    total_views: Int!
+    total_reviews: Int!
+    average_rating: Float
+    total_sales: Int!
+}
+
+# Category Types
+type Category {
+    id: ID!
+    name: String!
+    slug: String!
+    description: String
+    parent_id: ID
+    is_active: Boolean!
+    sort_order: Int
+    meta_title: String
+    meta_description: String
+    image: String
+    view_count: Int!
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Relationships
+    parent: Category
+    children: [Category!]!
+    attributes: [CategoryAttribute!]!
+    
+    # Computed fields
+    breadcrumbs: [Category!]!
+    stats: CategoryStats
+}
+
+type CategoryAttribute {
+    id: ID!
+    category_id: ID!
+    name: String!
+    type: String!
+    is_required: Boolean!
+    is_filterable: Boolean!
+    options: String
+    sort_order: Int
+    is_active: Boolean!
+    created_at: DateTime!
+    updated_at: DateTime!
+}
+
+type CategoryStats {
+    total_products: Int!
+    total_subcategories: Int!
+    has_promotions: Boolean!
+}
+
+# Order Types
+type Order {
+    id: ID!
+    order_number: String!
+    user_id: ID!
+    vendor_id: ID!
+    status: String!
+    subtotal: Float!
+    tax_amount: Float!
+    shipping_cost: Float!
+    discount_amount: Float!
+    total_amount: Float!
+    currency: String!
+    payment_method: String
+    payment_status: String
+    shipping_address: String
+    billing_address: String
+    notes: String
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Status timestamps
+    confirmed_at: DateTime
+    processing_at: DateTime
+    shipped_at: DateTime
+    delivered_at: DateTime
+    cancelled_at: DateTime
+    
+    # Relationships
+    user: User
+    vendor: User
+    items: [OrderItem!]!
+    shipments: [Shipment!]!
+    returns: [OrderReturn!]!
+    payment_history: [PaymentRecord!]!
+    
+    # Computed fields
+    timeline: [OrderEvent!]!
+    can_cancel: Boolean!
+    can_return: Boolean!
+}
+
+type OrderItem {
+    id: ID!
+    order_id: ID!
+    product_id: ID!
+    variant_id: ID
+    name: String!
+    sku: String
+    quantity: Int!
+    price: Float!
+    total_price: Float!
+    weight: Float
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Relationships
+    product: Product
+    order: Order
+}
+
+type Shipment {
+    id: ID!
+    order_id: ID!
+    tracking_number: String!
+    carrier: String!
+    status: String!
+    shipped_at: DateTime
+    delivered_at: DateTime
+    tracking_url: String
+    notes: String
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Relationships
+    order: Order
+}
+
+type OrderReturn {
+    id: ID!
+    order_id: ID!
+    user_id: ID!
+    reason: String!
+    description: String
+    status: String!
+    refund_amount: Float
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Relationships
+    order: Order
+    user: User
+}
+
+type PaymentRecord {
+    id: ID!
+    order_id: ID!
+    amount: Float!
+    payment_method: String!
+    transaction_id: String
+    status: String!
+    gateway_response: String
+    created_at: DateTime!
+    updated_at: DateTime!
+    
+    # Relationships
+    order: Order
+}
+
+type OrderEvent {
+    event: String!
+    timestamp: DateTime!
+    description: String!
+}
+
+# Analytics Types
+type Analytics {
+    dashboard_stats: DashboardStats!
+    sales_analytics(filters: AnalyticsFilters): SalesAnalytics!
+    revenue_analytics(filters: AnalyticsFilters): RevenueAnalytics!
+    top_vendors(limit: Int, filters: AnalyticsFilters): [VendorPerformance!]!
+    top_products(limit: Int, filters: AnalyticsFilters): [ProductPerformance!]!
+}
+
+type DashboardStats {
+    total_users: Int!
+    total_products: Int!
+    total_orders: Int!
+    total_vendors: Int!
+    revenue_today: Float!
+    orders_today: Int!
+    pending_orders: Int!
+    low_stock_products: Int!
+}
+
+type SalesAnalytics {
+    total_sales: Float!
+    total_transactions: Int!
+    average_transaction: Float!
+    sales_by_day: [SalesByDay!]!
+    sales_by_vendor: [SalesByVendor!]!
+}
+
+type RevenueAnalytics {
+    total_revenue: Float!
+    total_payouts: Int!
+    average_payout: Float!
+    revenue_by_month: [RevenueByMonth!]!
+    pending_payouts: Float!
+}
+
+type VendorPerformance {
+    vendor_id: ID!
+    total_sales: Float!
+    total_orders: Int!
+    avg_order_value: Float!
+}
+
+type ProductPerformance {
+    product_id: ID!
+    total_sold: Int!
+    total_revenue: Float!
+}
+
+type SalesByDay {
+    date: Date!
+    total: Float!
+    count: Int!
+}
+
+type SalesByVendor {
+    vendor_id: ID!
+    total: Float!
+    count: Int!
+}
+
+type RevenueByMonth {
+    year: Int!
+    month: Int!
+    total: Float!
+}
+
+# Input Types
+input UserInput {
+    name: String!
+    email: String!
+    password: String!
+    phone: String
+    role: String
+}
+
+input ProductInput {
+    name: String!
+    description: String!
+    price: Float!
+    compare_price: Float
+    sku: String
+    vendor_id: ID!
+    category_id: ID!
+    stock_quantity: Int
+    weight: Float
+    dimensions: String
+    tags: String
+    is_active: Boolean
+    is_featured: Boolean
+}
+
+input OrderInput {
+    user_id: ID!
+    vendor_id: ID!
+    items: [OrderItemInput!]!
+    shipping_address: String!
+    billing_address: String
+    payment_method: String!
+    notes: String
+}
+
+input OrderItemInput {
+    product_id: ID!
+    variant_id: ID
+    quantity: Int!
+    price: Float!
+}
+
+input SearchFilters {
+    query: String
+    category_id: ID
+    vendor_id: ID
+    min_price: Float
+    max_price: Float
+    in_stock: Boolean
+    sort_by: String
+    sort_order: String
+}
+
+input AnalyticsFilters {
+    start_date: Date
+    end_date: Date
+    vendor_id: ID
+    status: String
+}
+
+# Queries
+type Query {
+    # User queries
+    me: User
+    user(id: ID!): User
+    users(page: Int, limit: Int, filters: SearchFilters): [User!]!
+    
+    # Product queries
+    product(id: ID, slug: String): Product
+    products(page: Int, limit: Int, filters: SearchFilters): [Product!]!
+    featuredProducts(limit: Int): [Product!]!
+    bestSellingProducts(limit: Int): [Product!]!
+    discountedProducts(limit: Int): [Product!]!
+    productsByCategory(categoryId: ID!, page: Int, limit: Int): [Product!]!
+    productsByVendor(vendorId: ID!, page: Int, limit: Int): [Product!]!
+    
+    # Category queries
+    category(id: ID, slug: String): Category
+    categories: [Category!]!
+    categoryTree: [Category!]!
+    mainCategories: [Category!]!
+    
+    # Order queries
+    order(id: ID, orderNumber: String): Order
+    myOrders(page: Int, limit: Int, status: String): [Order!]!
+    vendorOrders(vendorId: ID!, page: Int, limit: Int, status: String): [Order!]!
+    
+    # Analytics queries
+    analytics: Analytics!
+    userStats(userId: ID!): UserStats!
+    vendorStats(vendorId: ID!): VendorPerformance!
+    productStats(productId: ID!): ProductStats!
+}
+
+# Mutations
+type Mutation {
+    # User mutations
+    register(input: UserInput!): User!
+    login(email: String!, password: String!): String! # Returns JWT token
+    updateProfile(input: UserInput!): User!
+    changePassword(currentPassword: String!, newPassword: String!): Boolean!
+    addCredits(userId: ID!, amount: Float!, reason: String): Boolean!
+    deductCredits(userId: ID!, amount: Float!, reason: String): Boolean!
+    activateEliteMembership(userId: ID!, months: Int): Boolean!
+    
+    # Product mutations
+    createProduct(input: ProductInput!): Product!
+    updateProduct(id: ID!, input: ProductInput!): Product!
+    deleteProduct(id: ID!): Boolean!
+    updateStock(productId: ID!, quantity: Int!, operation: String): Boolean!
+    setFeatured(productId: ID!, featured: Boolean!): Boolean!
+    
+    # Order mutations
+    createOrder(input: OrderInput!): Order!
+    updateOrderStatus(id: ID!, status: String!, metadata: String): Boolean!
+    cancelOrder(id: ID!, reason: String): Boolean!
+    createShipment(orderId: ID!, trackingNumber: String!, carrier: String!): Shipment!
+    createReturn(orderId: ID!, reason: String!, description: String): OrderReturn!
+    processPayment(orderId: ID!, amount: Float!, method: String!): PaymentRecord!
+    
+    # Category mutations
+    createCategory(name: String!, slug: String!, parentId: ID, description: String): Category!
+    updateCategory(id: ID!, name: String, slug: String, description: String): Category!
+    deleteCategory(id: ID!): Boolean!
+}
+
+# Scalar Types
+scalar DateTime
+scalar Date
+
+# Enums
+enum OrderStatus {
+    PENDING
+    CONFIRMED
+    PROCESSING
+    SHIPPED
+    DELIVERED
+    CANCELLED
+    RETURNED
+}
+
+enum PaymentStatus {
+    PENDING
+    PROCESSING
+    COMPLETED
+    FAILED
+    REFUNDED
+}
+
+enum UserRole {
+    ADMIN
+    VENDOR
+    CUSTOMER
+}

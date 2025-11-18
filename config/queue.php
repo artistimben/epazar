@@ -25,6 +25,56 @@ return [
             'after_commit' => false,
         ],
         
+        // Image processing queue for async image optimization
+        'image-processing' => [
+            'driver' => 'redis',
+            'connection' => 'queue',
+            'queue' => 'image-processing',
+            'retry_after' => 300, // 5 minutes for image processing
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+        
+        // Email notifications queue
+        'email' => [
+            'driver' => 'redis',
+            'connection' => 'queue',
+            'queue' => 'email',
+            'retry_after' => 60,
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+        
+        // Push notifications and SMS queue
+        'notifications' => [
+            'driver' => 'redis',
+            'connection' => 'queue',
+            'queue' => 'notifications',
+            'retry_after' => 60,
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+        
+        // External API integrations queue
+        'integrations' => [
+            'driver' => 'redis',
+            'connection' => 'queue',
+            'queue' => 'integrations',
+            'retry_after' => 180, // 3 minutes for API calls
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+        
+        // Analytics and report generation queue
+        'analytics' => [
+            'driver' => 'redis',
+            'connection' => 'queue',
+            'queue' => 'analytics',
+            'retry_after' => 600, // 10 minutes for report generation
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+        
         'sqs' => [
             'driver' => 'sqs',
             'key' => env('AWS_ACCESS_KEY_ID'),

@@ -127,7 +127,7 @@
                     @if($message->order_id)
                     <div class="mb-3">
                         <strong>İlgili Sipariş:</strong><br>
-                        <a href="{{ route('vendor.orders') }}?order_id={{ $message->order_id }}" class="btn btn-sm btn-outline-primary">
+                        <a href="{{ route('vendor.orders.index') }}?order_id={{ $message->order_id }}" class="btn btn-sm btn-outline-primary">
                             Sipariş #{{ $message->order_id }}
                         </a>
                     </div>

@@ -16,24 +16,47 @@ class VendorMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Eğer giriş yapılmamışsa vendor login'e yönlendir
+        \Log::info('VENDOR MIDDLEWARE CHECK', [
+            'url' => $request->url(),
+            'Auth::check()' => Auth::check(),
+            'Auth::id()' => Auth::id(),
+            'session_id' => $request->session()->getId()
+        ]);
+
+        // Eğer giriş yapılmamışsa unified login'e yönlendir
         if (!Auth::check()) {
-            return redirect()->route('vendor.login')
+            \Log::warning('VENDOR MIDDLEWARE - NOT AUTHENTICATED, REDIRECTING TO LOGIN');
+            return redirect()->route('login')
                 ->with('error', 'Lütfen giriş yapınız.');
         }
 
-        // Eğer kullanıcı vendor değilse veya vendor kaydı yoksa, hata sayfası göster
-        if (Auth::user()->role !== 'vendor' || !Auth::user()->vendor) {
+        $user = Auth::user();
+        \Log::info('VENDOR MIDDLEWARE - USER AUTHENTICATED', [
+            'user_id' => $user->id,
+            'role' => $user->role,
+            'is_active' => $user->is_active
+        ]);
+
+        // Eğer kullanıcı vendor değilse, hata sayfası göster
+        if ($user->role !== 'vendor') {
+            \Log::warning('VENDOR MIDDLEWARE - USER IS NOT VENDOR', [
+                'user_id' => $user->id,
+                'role' => $user->role
+            ]);
             return response()->view('errors.403', [], 403);
         }
 
-        // Vendor hesabı aktif değilse hata sayfası göster
-        if (Auth::user()->vendor->status !== 'active') {
+        // Kullanıcı hesabı aktif değilse hata sayfası göster
+        if (!$user->is_active) {
+            \Log::warning('VENDOR MIDDLEWARE - USER NOT ACTIVE', [
+                'user_id' => $user->id
+            ]);
             return response()->view('errors.403', [
-                'error_message' => 'Satıcı hesabınız aktif değil. Lütfen destek ile iletişime geçin.'
+                'error_message' => 'Hesabınız aktif değil. Lütfen destek ile iletişime geçin.'
             ], 403);
         }
 
+        \Log::info('VENDOR MIDDLEWARE - PASSED');
         return $next($request);
     }
 }

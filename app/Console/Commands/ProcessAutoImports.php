@@ -31,6 +31,7 @@ class ProcessAutoImports extends Command
     {
         $this->info('Starting auto import processing...');
 
+        // Process old auto_imports table (backward compatibility)
         $query = DB::table('auto_imports')
             ->where('is_active', true)
             ->where('status', 'active');
@@ -41,15 +42,34 @@ class ProcessAutoImports extends Command
 
         $autoImports = $query->get();
 
-        if ($autoImports->isEmpty()) {
-            $this->info('No auto imports to process.');
-            return;
+        if (!$autoImports->isEmpty()) {
+            $this->info("Found {$autoImports->count()} auto imports (legacy) to process.");
+            foreach ($autoImports as $autoImport) {
+                $this->processAutoImport($autoImport);
+            }
         }
 
-        $this->info("Found {$autoImports->count()} auto imports to process.");
+        // Process XML import sessions with auto update enabled
+        $xmlSessionsQuery = DB::table('xml_import_sessions')
+            ->where('auto_update_enabled', true)
+            ->where('auto_update_status', 'active');
 
-        foreach ($autoImports as $autoImport) {
-            $this->processAutoImport($autoImport);
+        if (!$this->option('force')) {
+            $xmlSessionsQuery->where('auto_update_next_run_at', '<=', now());
+        }
+
+        $xmlSessions = $xmlSessionsQuery->get();
+
+        if (!$xmlSessions->isEmpty()) {
+            $this->info("Found {$xmlSessions->count()} XML import sessions with auto update enabled.");
+            foreach ($xmlSessions as $session) {
+                $this->processXmlImportSession($session);
+            }
+        }
+
+        if ($autoImports->isEmpty() && $xmlSessions->isEmpty()) {
+            $this->info('No auto imports to process.');
+            return;
         }
 
         $this->info('Auto import processing completed.');
@@ -427,6 +447,136 @@ class ProcessAutoImports extends Command
                 return $now->addMonth();
             default:
                 return $now->addDay();
+        }
+    }
+
+    /**
+     * Process XML import session with auto update
+     */
+    private function processXmlImportSession($session)
+    {
+        $this->info("Processing XML import session: Session ID {$session->id}");
+
+        try {
+            // Check if session has required settings
+            if (empty($session->auto_update_xml_url)) {
+                $this->error("Session {$session->id} has no XML URL configured.");
+                DB::table('xml_import_sessions')
+                    ->where('id', $session->id)
+                    ->update([
+                        'auto_update_status' => 'error',
+                        'auto_update_last_error' => 'XML URL yapılandırılmamış',
+                        'updated_at' => now(),
+                    ]);
+                return;
+            }
+
+            // Download XML from URL
+            $xmlUrl = $session->auto_update_xml_url;
+            $username = $session->auto_update_username ?? null;
+            $password = $session->auto_update_password ?? null;
+
+            $ch = curl_init($xmlUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 30);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+            
+            if ($username && $password) {
+                curl_setopt($ch, CURLOPT_USERPWD, $username . ':' . $password);
+            }
+
+            $xmlContent = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $error = curl_error($ch);
+            curl_close($ch);
+
+            if ($error) {
+                throw new \Exception('URL\'den indirme hatası: ' . $error);
+            }
+
+            if ($httpCode !== 200) {
+                throw new \Exception('HTTP Hatası: ' . $httpCode);
+            }
+
+            if (empty($xmlContent)) {
+                throw new \Exception('XML dosyası boş');
+            }
+
+            // Save XML to temporary file
+            $vendorId = $session->vendor_id;
+            $fileName = 'xml_imports/' . $vendorId . '/auto_update_' . $session->id . '_' . time() . '.xml';
+            \Storage::put($fileName, $xmlContent);
+
+            // Get session settings
+            $settings = json_decode($session->settings, true) ?? [];
+            $fieldMappings = json_decode($session->field_mappings, true) ?? [];
+            $categoryMappings = json_decode($session->category_mappings, true) ?? [];
+
+            // Import using VendorXmlImportService
+            $service = app(\App\Services\VendorXmlImportService::class);
+            
+            // Create a new session for this auto update run
+            $newSessionId = DB::table('xml_import_sessions')->insertGetId([
+                'vendor_id' => $vendorId,
+                'xml_file_path' => $fileName,
+                'xml_url' => $xmlUrl,
+                'status' => 'importing',
+                'current_step' => 5,
+                'settings' => json_encode($settings),
+                'field_mappings' => json_encode($fieldMappings),
+                'category_mappings' => json_encode($categoryMappings),
+                'started_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // Import products
+            $service->importProducts(
+                $newSessionId,
+                $vendorId,
+                storage_path('app/' . $fileName),
+                $fieldMappings,
+                $categoryMappings,
+                $settings
+            );
+
+            // Get results from the new session
+            $newSession = DB::table('xml_import_sessions')
+                ->where('id', $newSessionId)
+                ->first();
+
+            // Update original session
+            $intervalMinutes = $session->auto_update_interval_minutes ?? 60;
+            DB::table('xml_import_sessions')
+                ->where('id', $session->id)
+                ->update([
+                    'auto_update_last_run_at' => now(),
+                    'auto_update_next_run_at' => now()->addMinutes($intervalMinutes),
+                    'auto_update_total_runs' => DB::raw('auto_update_total_runs + 1'),
+                    'auto_update_status' => 'active',
+                    'auto_update_last_error' => null,
+                    'updated_at' => now(),
+                ]);
+
+            $successfulProducts = $newSession->successful_products ?? 0;
+            $failedProducts = $newSession->failed_products ?? 0;
+            
+            $this->info("Session {$session->id} auto update completed: {$successfulProducts} successful, {$failedProducts} failed");
+
+        } catch (\Exception $e) {
+            $this->error("Error processing XML import session {$session->id}: " . $e->getMessage());
+
+            // Update session with error
+            DB::table('xml_import_sessions')
+                ->where('id', $session->id)
+                ->update([
+                    'auto_update_status' => 'error',
+                    'auto_update_last_error' => $e->getMessage(),
+                    'updated_at' => now(),
+                ]);
         }
     }
 }

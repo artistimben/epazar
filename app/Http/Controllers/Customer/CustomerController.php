@@ -211,6 +211,51 @@ class CustomerController extends Controller
     // ================== Siparişler ==================
 
     /**
+     * Sipariş Detayı
+     */
+    public function showOrder($id)
+    {
+        $user = Auth::user();
+        
+        try {
+            $order = DB::connection('orders_db')
+                ->table('orders')
+                ->where('id', $id)
+                ->where('user_id', $user->id)
+                ->first();
+
+            if (!$order) {
+                return redirect()->route('customer.orders')
+                    ->with('error', 'Sipariş bulunamadı veya bu siparişe erişim yetkiniz yok.');
+            }
+
+            // Sipariş kalemleri
+            $orderItems = DB::connection('orders_db')
+                ->table('order_items')
+                ->where('order_id', $id)
+                ->get();
+
+            // Ürün bilgilerini ekle
+            foreach ($orderItems as $item) {
+                if ($item->product_id) {
+                    $product = DB::connection('products_db')
+                        ->table('products')
+                        ->where('id', $item->product_id)
+                        ->first();
+                    $item->product = $product;
+                }
+            }
+
+            return view('customer.orders.show', compact('order', 'orderItems'));
+
+        } catch (\Exception $e) {
+            \Log::error('Customer order show error: ' . $e->getMessage());
+            return redirect()->route('customer.orders')
+                ->with('error', 'Sipariş detayı yüklenirken hata oluştu.');
+        }
+    }
+
+    /**
      * Tekrar Sipariş Ver
      */
     public function reorder()

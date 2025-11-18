@@ -1,212 +1,148 @@
 @extends('layouts.admin')
 
-@section('title', 'Kategori Özelliği Detayı')
+@section('title', 'Özellik Detayları')
+@section('page-title', 'Kategori Özelliği Detayları')
+@section('page-description', $attribute->label)
 
 @section('content')
 <div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <a href="{{ route('admin.category-attributes.index') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Geri Dön
+            </a>
+            <a href="{{ route('admin.category-attributes.edit', $attribute->id) }}" class="btn btn-warning">
+                <i class="bi bi-pencil me-1"></i>Düzenle
+            </a>
+        </div>
+    </div>
+
     <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h3 class="card-title">
-                        <i class="bi bi-eye me-2"></i>Kategori Özelliği Detayı
-                    </h3>
-                    <div>
-                        <a href="{{ route('admin.category-attributes.edit', $categoryAttribute) }}" 
-                           class="btn btn-primary me-2">
-                            <i class="bi bi-pencil me-2"></i>Düzenle
-                        </a>
-                        <a href="{{ route('admin.category-attributes.index') }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left me-2"></i>Geri Dön
-                        </a>
-                    </div>
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Özellik Bilgileri</h6>
                 </div>
-                
                 <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <table class="table table-borderless">
-                                <tr>
-                                    <th width="150">ID:</th>
-                                    <td>{{ $categoryAttribute->id }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Kategori:</th>
-                                    <td>
-                                        <span class="badge bg-info">{{ $categoryAttribute->category->name }}</span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Özellik Adı:</th>
-                                    <td>
-                                        <strong>{{ $categoryAttribute->name }}</strong>
-                                        <br>
-                                        <small class="text-muted">{{ $categoryAttribute->slug }}</small>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Tip:</th>
-                                    <td>
-                                        <span class="badge bg-secondary">
-                                            {{ \App\Models\CategoryAttribute::getTypeOptions()[$categoryAttribute->type] ?? $categoryAttribute->type }}
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Birim:</th>
-                                    <td>{{ $categoryAttribute->unit ?? '-' }}</td>
-                                </tr>
-                            </table>
-                        </div>
-                        
-                        <div class="col-md-6">
-                            <table class="table table-borderless">
-                                <tr>
-                                    <th width="150">Zorunlu:</th>
-                                    <td>
-                                        @if($categoryAttribute->is_required)
-                                            <span class="badge bg-danger">Evet</span>
-                                        @else
-                                            <span class="badge bg-light text-dark">Hayır</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Varyant:</th>
-                                    <td>
-                                        @if($categoryAttribute->is_variant)
-                                            <span class="badge bg-warning">Evet</span>
-                                        @else
-                                            <span class="badge bg-light text-dark">Hayır</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Filtreleme:</th>
-                                    <td>
-                                        @if($categoryAttribute->is_filterable)
-                                            <span class="badge bg-success">Evet</span>
-                                        @else
-                                            <span class="badge bg-light text-dark">Hayır</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Arama:</th>
-                                    <td>
-                                        @if($categoryAttribute->is_searchable)
-                                            <span class="badge bg-success">Evet</span>
-                                        @else
-                                            <span class="badge bg-light text-dark">Hayır</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <th>Sıralama:</th>
-                                    <td>{{ $categoryAttribute->sort_order }}</td>
-                                </tr>
-                                <tr>
-                                    <th>Durum:</th>
-                                    <td>
-                                        @if($categoryAttribute->is_active)
-                                            <span class="badge bg-success">Aktif</span>
-                                        @else
-                                            <span class="badge bg-danger">Pasif</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-                    
-                    @if($categoryAttribute->options && count($categoryAttribute->options) > 0)
-                        <div class="row mt-4">
-                            <div class="col-12">
-                                <h5>Seçenekler</h5>
-                                <div class="row">
-                                    @foreach($categoryAttribute->options as $option)
-                                        <div class="col-md-3 mb-2">
-                                            <span class="badge bg-primary me-2">{{ $option }}</span>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    @endif
-                    
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <h5>Kullanılan Ürünler</h5>
-                            @if($categoryAttribute->productAttributeValues->count() > 0)
-                                <div class="table-responsive">
-                                    <table class="table table-sm">
-                                        <thead>
-                                            <tr>
-                                                <th>Ürün ID</th>
-                                                <th>Ürün Adı</th>
-                                                <th>Değer</th>
-                                                <th>Varyant</th>
-                                                <th>Oluşturulma</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($categoryAttribute->productAttributeValues->take(10) as $value)
-                                                <tr>
-                                                    <td>{{ $value->product_id }}</td>
-                                                    <td>{{ $value->product->name ?? 'Bilinmeyen Ürün' }}</td>
-                                                    <td>{{ $value->value }}</td>
-                                                    <td>
-                                                        @if($value->is_variant)
-                                                            <span class="badge bg-warning">Evet</span>
-                                                        @else
-                                                            <span class="badge bg-light text-dark">Hayır</span>
-                                                        @endif
-                                                    </td>
-                                                    <td>{{ $value->created_at->format('d.m.Y H:i') }}</td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                    
-                                    @if($categoryAttribute->productAttributeValues->count() > 10)
-                                        <div class="text-center mt-3">
-                                            <small class="text-muted">
-                                                Ve {{ $categoryAttribute->productAttributeValues->count() - 10 }} ürün daha...
-                                            </small>
-                                        </div>
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <th width="30%">ID</th>
+                                <td>{{ $attribute->id }}</td>
+                            </tr>
+                            <tr>
+                                <th>Kategori</th>
+                                <td>
+                                    @if($category)
+                                        <strong>{{ $category->name }}</strong>
+                                        <br><small class="text-muted">ID: {{ $category->id }}</small>
+                                    @else
+                                        <span class="text-muted">Kategori bulunamadı</span>
                                     @endif
-                                </div>
-                            @else
-                                <div class="alert alert-info">
-                                    <i class="bi bi-info-circle me-2"></i>
-                                    Bu özellik henüz hiçbir üründe kullanılmamış.
-                                </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Özellik Adı</th>
+                                <td><code>{{ $attribute->name }}</code></td>
+                            </tr>
+                            <tr>
+                                <th>Etiket</th>
+                                <td>{{ $attribute->label }}</td>
+                            </tr>
+                            <tr>
+                                <th>Tip</th>
+                                <td>
+                                    @switch($attribute->type)
+                                        @case('text')
+                                            <span class="badge bg-secondary">Metin</span>
+                                            @break
+                                        @case('select')
+                                            <span class="badge bg-primary">Seçim (Tek)</span>
+                                            @break
+                                        @case('multiselect')
+                                            <span class="badge bg-info">Seçim (Çoklu)</span>
+                                            @break
+                                        @case('number')
+                                            <span class="badge bg-success">Sayı</span>
+                                            @break
+                                        @case('boolean')
+                                            <span class="badge bg-warning">Evet/Hayır</span>
+                                            @break
+                                        @case('date')
+                                            <span class="badge bg-danger">Tarih</span>
+                                            @break
+                                    @endswitch
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Zorunlu</th>
+                                <td>
+                                    @if($attribute->is_required)
+                                        <span class="badge bg-danger">Evet</span>
+                                    @else
+                                        <span class="badge bg-secondary">Hayır</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            @if($attribute->options)
+                            <tr>
+                                <th>Seçenekler</th>
+                                <td>
+                                    @php
+                                        $options = is_string($attribute->options) ? json_decode($attribute->options, true) : $attribute->options;
+                                    @endphp
+                                    @if($options)
+                                        <ul class="mb-0">
+                                            @foreach($options as $key => $value)
+                                                <li>
+                                                    @if(is_numeric($key))
+                                                        {{ $value }}
+                                                    @else
+                                                        <code>{{ $key }}</code>: {{ $value }}
+                                                    @endif
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    @endif
+                                </td>
+                            </tr>
                             @endif
-                        </div>
-                    </div>
-                    
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                    <small class="text-muted">
-                                        <i class="bi bi-calendar me-1"></i>
-                                        Oluşturulma: {{ $categoryAttribute->created_at->format('d.m.Y H:i') }}
-                                    </small>
-                                </div>
-                                <div>
-                                    <small class="text-muted">
-                                        <i class="bi bi-arrow-clockwise me-1"></i>
-                                        Güncellenme: {{ $categoryAttribute->updated_at->format('d.m.Y H:i') }}
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                            <tr>
+                                <th>Oluşturma Tarihi</th>
+                                <td>{{ \Carbon\Carbon::parse($attribute->created_at)->format('d.m.Y H:i') }}</td>
+                            </tr>
+                            <tr>
+                                <th>Güncellenme Tarihi</th>
+                                <td>{{ \Carbon\Carbon::parse($attribute->updated_at)->format('d.m.Y H:i') }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Hızlı Bilgi</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Kategori ID:</strong><br>
+                        {{ $attribute->category_id }}
+                    </p>
+                    <p><strong>API Adı:</strong><br>
+                        <code>{{ $attribute->name }}</code>
+                    </p>
+                    <p class="mb-0"><strong>Durum:</strong><br>
+                        @if($attribute->is_required)
+                            <span class="badge bg-danger">Zorunlu</span>
+                        @else
+                            <span class="badge bg-success">Opsiyonel</span>
+                        @endif
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 </div>
 @endsection
-

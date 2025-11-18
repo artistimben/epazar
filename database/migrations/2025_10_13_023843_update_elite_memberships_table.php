@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('elite_memberships', function (Blueprint $table) {
+        Schema::connection('users_db')->table('elite_memberships', function (Blueprint $table) {
             $table->timestamp('membership_start_date')->nullable()->after('tier_expires_at');
             $table->timestamp('points_reset_date')->nullable()->after('membership_start_date');
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('elite_memberships', function (Blueprint $table) {
+        Schema::connection('users_db')->table('elite_memberships', function (Blueprint $table) {
             $table->dropColumn(['membership_start_date', 'points_reset_date']);
         });
     }

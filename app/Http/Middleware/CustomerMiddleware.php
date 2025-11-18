@@ -16,17 +16,36 @@ class CustomerMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Eğer giriş yapılmamışsa customer login'e yönlendir
+        \Log::info('CUSTOMER MIDDLEWARE CHECK', [
+            'url' => $request->url(),
+            'Auth::check()' => Auth::check(),
+            'Auth::id()' => Auth::id(),
+            'session_id' => $request->session()->getId()
+        ]);
+
+        // Eğer giriş yapılmamışsa unified login'e yönlendir
         if (!Auth::check()) {
-            return redirect()->route('customer.login')
+            \Log::warning('CUSTOMER MIDDLEWARE - NOT AUTHENTICATED, REDIRECTING TO LOGIN');
+            return redirect()->route('login')
                 ->with('error', 'Lütfen giriş yapınız.');
         }
 
+        $user = Auth::user();
+        \Log::info('CUSTOMER MIDDLEWARE - USER AUTHENTICATED', [
+            'user_id' => $user->id,
+            'role' => $user->role
+        ]);
+
         // Eğer kullanıcı customer değilse, hata sayfası göster
-        if (Auth::user()->role !== 'customer') {
+        if ($user->role !== 'customer') {
+            \Log::warning('CUSTOMER MIDDLEWARE - USER IS NOT CUSTOMER', [
+                'user_id' => $user->id,
+                'role' => $user->role
+            ]);
             return response()->view('errors.403', [], 403);
         }
 
+        \Log::info('CUSTOMER MIDDLEWARE - PASSED');
         return $next($request);
     }
 }

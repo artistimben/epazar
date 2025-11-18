@@ -79,7 +79,16 @@
                             <td>{{ Str::limit($product->name, 50) }}</td>
                             <td>{{ $product->category->name ?? 'N/A' }}</td>
                             <td>{{ $product->sku }}</td>
-                            <td>{{ number_format($product->price, 2) }} ₺</td>
+                            <td>
+                                @php
+                                    $currencySymbol = match($product->currency ?? 'TRY') {
+                                        'USD' => '$',
+                                        'EUR' => '€',
+                                        default => '₺'
+                                    };
+                                @endphp
+                                {{ number_format($product->price, 2, ',', '.') }} {{ $currencySymbol }}
+                            </td>
                             <td>
                                 @if($product->stock == 0)
                                     <span class="badge bg-danger">{{ $product->stock }}</span>

@@ -292,21 +292,32 @@
                             <h5 class="mb-4"><i class="bi bi-currency-dollar me-2"></i>Fiyat & Stok</h5>
                             
                             <div class="row">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="mb-3">
-                                        <label for="price" class="form-label">Satış Fiyatı (₺) <span class="required">*</span></label>
+                                        <label for="currency" class="form-label">Para Birimi <span class="required">*</span></label>
+                                        <select class="form-select" id="currency" name="currency" required>
+                                            <option value="TRY" selected>₺ Türk Lirası</option>
+                                            <option value="USD">$ Amerikan Doları</option>
+                                            <option value="EUR">€ Euro</option>
+                                        </select>
+                                        <small class="form-text text-muted">Kurlar TCMB'den otomatik güncellenir</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label for="price" class="form-label">Satış Fiyatı <span class="required">*</span></label>
                                         <input type="number" class="form-control" id="price" name="price" required 
                                                placeholder="0.00" step="0.01" min="0">
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="mb-3">
-                                        <label for="cost_price" class="form-label">Maliyet Fiyatı (₺)</label>
+                                        <label for="cost_price" class="form-label">Maliyet Fiyatı</label>
                                         <input type="number" class="form-control" id="cost_price" name="cost_price" 
                                                placeholder="0.00" step="0.01" min="0">
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="mb-3">
                                         <label for="stock" class="form-label">Stok Miktarı <span class="required">*</span></label>
                                         <input type="number" class="form-control" id="stock" name="stock" required 

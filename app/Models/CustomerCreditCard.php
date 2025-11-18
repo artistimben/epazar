@@ -10,6 +10,8 @@ class CustomerCreditCard extends Model
 {
     use HasFactory;
 
+    protected $connection = 'users_db';
+
     protected $fillable = [
         'user_id',
         'card_name',

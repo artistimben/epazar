@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('top_menu_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('category_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('category_id');
             $table->string('title'); // Menu item başlığı (kategori adından farklı olabilir)
             $table->string('icon')->nullable(); // Bootstrap icon sınıfı
             $table->string('badge_text')->nullable(); // "Yeni", "İndirim" gibi etiketler
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true); // Aktif/Pasif
             $table->timestamps();
             
-            // Indexes
+            // Indexes (foreign key kaldırıldı çünkü categories farklı veritabanında)
             $table->index(['is_active', 'sort_order']);
             $table->index('category_id');
         });

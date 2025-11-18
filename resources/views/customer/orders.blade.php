@@ -85,9 +85,9 @@
                         </div>
                     </div>
                     <div class="col-md-2 text-end">
-                        <button class="btn btn-sm btn-outline-primary">
+                        <a href="{{ route('customer.orders.show', $order->id) }}" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-eye"></i> Detay
-                        </button>
+                        </a>
                     </div>
                 </div>
 

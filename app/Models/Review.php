@@ -10,6 +10,8 @@ class Review extends Model
 {
     use HasFactory;
 
+    protected $connection = 'products_db';
+
     protected $fillable = [
         'product_id',
         'vendor_id',

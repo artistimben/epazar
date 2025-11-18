@@ -3,209 +3,228 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
-use App\Models\OrderReturn;
-use App\Models\Cancellation;
-use App\Models\VendorTransaction;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class ReturnController extends Controller
 {
-    public function returns(Request $request): View
+    /**
+     * Get current vendor ID
+     */
+    private function getVendorId()
     {
-        $vendor = Auth::user()->vendor;
+        $vendor = DB::connection('products_db')->table('vendors')
+            ->where('user_id', Auth::id())
+            ->first();
         
-        $query = OrderReturn::where('vendor_id', $vendor->id)
-            ->with(['order', 'customer', 'orderItem']);
-        
-        // Filters
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-        
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
-        }
-        
-        $returns = $query->orderBy('created_at', 'desc')->paginate(20);
-        
-        // Stats
-        $pendingCount = OrderReturn::where('vendor_id', $vendor->id)
-            ->where('status', 'pending')->count();
-            
-        $approvedCount = OrderReturn::where('vendor_id', $vendor->id)
-            ->where('status', 'approved')->count();
-            
-        $rejectedCount = OrderReturn::where('vendor_id', $vendor->id)
-            ->where('status', 'rejected')->count();
-        
-        return view('vendor.returns.index', compact('returns', 'pendingCount', 'approvedCount', 'rejectedCount'));
+        return $vendor ? $vendor->id : null;
     }
-    
-    public function showReturn($id): View
+
+    /**
+     * Satıcının iade talepleri
+     */
+    public function index(Request $request)
     {
-        $vendor = Auth::user()->vendor;
-        
-        $return = OrderReturn::where('vendor_id', $vendor->id)
-            ->with(['order.items', 'customer', 'orderItem'])
-            ->findOrFail($id);
-        
-        return view('vendor.returns.show', compact('return'));
-    }
-    
-    public function approveReturn(Request $request, $id)
-    {
-        $vendor = Auth::user()->vendor;
-        
-        $return = OrderReturn::where('vendor_id', $vendor->id)
-            ->where('status', 'pending')
-            ->findOrFail($id);
-        
-        $request->validate([
-            'vendor_notes' => 'nullable|string',
-            'refund_amount' => 'nullable|numeric|min:0'
-        ]);
-        
-        DB::beginTransaction();
         try {
-            $return->update([
-                'status' => 'approved',
-                'approved_at' => now(),
-                'approved_by' => Auth::id(),
-                'vendor_notes' => $request->vendor_notes,
-                'refund_amount' => $request->refund_amount ?? $return->order->total_amount
-            ]);
+            $vendorId = $this->getVendorId();
             
-            // Create refund transaction
-            VendorTransaction::create([
-                'vendor_id' => $vendor->id,
-                'order_id' => $return->order_id,
-                'type' => 'refund',
-                'amount' => $return->refund_amount,
-                'commission_amount' => 0,
-                'net_amount' => -$return->refund_amount,
-                'status' => 'completed',
-                'reference_number' => 'REF-' . strtoupper(uniqid()),
-                'description' => 'İade - ' . $return->return_number,
-                'processed_at' => now()
-            ]);
-            
-            DB::commit();
-            
-            return redirect()->route('vendor.returns.show', $id)
-                ->with('success', 'İade talebi onaylandı ve iade işlemi başlatıldı.');
-                
+            if (!$vendorId) {
+                return redirect()->route('vendor.dashboard')->with('error', 'Satıcı bulunamadı.');
+            }
+
+            // Satıcıya ait iade taleplerini getir
+            $query = DB::connection('orders_db')->table('return_items')
+                ->leftJoin('returns', 'return_items.return_id', '=', 'returns.id')
+                ->leftJoin('orders', 'returns.order_id', '=', 'orders.id')
+                ->select(
+                    'returns.id as return_id',
+                    'returns.return_number',
+                    'returns.reason',
+                    'returns.status',
+                    'returns.created_at',
+                    'orders.order_number',
+                    DB::raw('SUM(return_items.refund_amount) as vendor_refund_amount'),
+                    DB::raw('SUM(return_items.quantity) as total_items')
+                )
+                ->where('return_items.vendor_id', $vendorId);
+
+            // Durum filtreleme
+            if ($request->has('status') && $request->status) {
+                $query->where('returns.status', $request->status);
+            }
+
+            $returns = $query->groupBy(
+                'returns.id',
+                'returns.return_number',
+                'returns.reason',
+                'returns.status',
+                'returns.created_at',
+                'orders.order_number'
+            )
+            ->orderBy('returns.created_at', 'desc')
+            ->paginate(20);
+
+            // İstatistikler
+            $stats = [
+                'total' => DB::connection('orders_db')->table('return_items')
+                    ->leftJoin('returns', 'return_items.return_id', '=', 'returns.id')
+                    ->where('return_items.vendor_id', $vendorId)
+                    ->distinct('return_items.return_id')
+                    ->count('return_items.return_id'),
+                'pending' => DB::connection('orders_db')->table('return_items')
+                    ->leftJoin('returns', 'return_items.return_id', '=', 'returns.id')
+                    ->where('return_items.vendor_id', $vendorId)
+                    ->where('returns.status', 'pending')
+                    ->distinct('return_items.return_id')
+                    ->count('return_items.return_id'),
+                'approved' => DB::connection('orders_db')->table('return_items')
+                    ->leftJoin('returns', 'return_items.return_id', '=', 'returns.id')
+                    ->where('return_items.vendor_id', $vendorId)
+                    ->where('returns.status', 'approved')
+                    ->distinct('return_items.return_id')
+                    ->count('return_items.return_id'),
+                'refunded' => DB::connection('orders_db')->table('return_items')
+                    ->leftJoin('returns', 'return_items.return_id', '=', 'returns.id')
+                    ->where('return_items.vendor_id', $vendorId)
+                    ->where('returns.status', 'refunded')
+                    ->sum('return_items.refund_amount'),
+            ];
+
+            return view('vendor.returns.index', compact('returns', 'stats'));
+
         } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Bir hata oluştu: ' . $e->getMessage());
+            Log::error('Vendor returns index error: ' . $e->getMessage());
+            return back()->with('error', 'İade talepleri yüklenirken hata oluştu.');
         }
     }
-    
-    public function rejectReturn(Request $request, $id)
+
+    /**
+     * İade detayı
+     */
+    public function show($returnId)
     {
-        $vendor = Auth::user()->vendor;
-        
-        $return = OrderReturn::where('vendor_id', $vendor->id)
-            ->where('status', 'pending')
-            ->findOrFail($id);
-        
-        $request->validate([
-            'vendor_notes' => 'required|string'
-        ]);
-        
-        $return->update([
-            'status' => 'rejected',
-            'rejected_at' => now(),
-            'vendor_notes' => $request->vendor_notes
-        ]);
-        
-        return redirect()->route('vendor.returns.show', $id)
-            ->with('success', 'İade talebi reddedildi.');
-    }
-    
-    public function cancellations(Request $request): View
-    {
-        $vendor = Auth::user()->vendor;
-        
-        $query = Cancellation::where('vendor_id', $vendor->id)
-            ->with(['order', 'customer']);
-        
-        // Filters
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-        
-        $cancellations = $query->orderBy('created_at', 'desc')->paginate(20);
-        
-        // Stats
-        $pendingCount = Cancellation::where('vendor_id', $vendor->id)
-            ->where('status', 'pending')->count();
-            
-        $approvedCount = Cancellation::where('vendor_id', $vendor->id)
-            ->where('status', 'approved')->count();
-        
-        return view('vendor.returns.cancellations', compact('cancellations', 'pendingCount', 'approvedCount'));
-    }
-    
-    public function showCancellation($id): View
-    {
-        $vendor = Auth::user()->vendor;
-        
-        $cancellation = Cancellation::where('vendor_id', $vendor->id)
-            ->with(['order', 'customer'])
-            ->findOrFail($id);
-        
-        return view('vendor.returns.show-cancellation', compact('cancellation'));
-    }
-    
-    public function approveCancellation(Request $request, $id)
-    {
-        $vendor = Auth::user()->vendor;
-        
-        $cancellation = Cancellation::where('vendor_id', $vendor->id)
-            ->where('status', 'pending')
-            ->findOrFail($id);
-        
-        $request->validate([
-            'vendor_notes' => 'nullable|string'
-        ]);
-        
-        DB::beginTransaction();
         try {
-            $cancellation->update([
-                'status' => 'approved',
-                'approved_at' => now(),
-                'vendor_notes' => $request->vendor_notes,
-                'refund_amount' => $cancellation->order->total_amount
-            ]);
+            $vendorId = $this->getVendorId();
             
-            // Update order status
-            $cancellation->order->update(['status' => 'cancelled']);
-            
-            // Create refund transaction
-            VendorTransaction::create([
-                'vendor_id' => $vendor->id,
-                'order_id' => $cancellation->order_id,
-                'type' => 'refund',
-                'amount' => $cancellation->refund_amount,
-                'commission_amount' => 0,
-                'net_amount' => -$cancellation->refund_amount,
-                'status' => 'completed',
-                'reference_number' => 'CAN-' . strtoupper(uniqid()),
-                'description' => 'İptal - ' . $cancellation->cancellation_number,
-                'processed_at' => now()
-            ]);
-            
-            DB::commit();
-            
-            return redirect()->route('vendor.cancellations.show', $id)
-                ->with('success', 'İptal talebi onaylandı.');
-                
+            if (!$vendorId) {
+                return redirect()->route('vendor.dashboard')->with('error', 'Satıcı bulunamadı.');
+            }
+
+            // İade bilgileri
+            $return = DB::connection('orders_db')->table('returns')
+                ->leftJoin('orders', 'returns.order_id', '=', 'orders.id')
+                ->select('returns.*', 'orders.order_number', 'orders.customer_name')
+                ->where('returns.id', $returnId)
+                ->first();
+
+            if (!$return) {
+                return redirect()->route('vendor.returns.index')->with('error', 'İade talebi bulunamadı.');
+            }
+
+            // Satıcıya ait iade kalemleri
+            $returnItems = DB::connection('orders_db')->table('return_items')
+                ->where('return_id', $returnId)
+                ->where('vendor_id', $vendorId)
+                ->get();
+
+            if ($returnItems->isEmpty()) {
+                return redirect()->route('vendor.returns.index')->with('error', 'Bu iade talebinde size ait ürün bulunmuyor.');
+            }
+
+            return view('vendor.returns.show', compact('return', 'returnItems'));
+
         } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Bir hata oluştu: ' . $e->getMessage());
+            Log::error('Vendor return show error: ' . $e->getMessage());
+            return back()->with('error', 'İade detayı yüklenirken hata oluştu.');
+        }
+    }
+
+    /**
+     * Satıcının iptal talepleri
+     */
+    public function cancellations(Request $request)
+    {
+        try {
+            $vendorId = $this->getVendorId();
+            
+            if (!$vendorId) {
+                return redirect()->route('vendor.dashboard')->with('error', 'Satıcı bulunamadı.');
+            }
+
+            // Satıcıya ait iptal taleplerini getir
+            $query = DB::connection('orders_db')->table('cancellations')
+                ->leftJoin('orders', 'cancellations.order_id', '=', 'orders.id')
+                ->leftJoin('order_items', function($join) use ($vendorId) {
+                    $join->on('orders.id', '=', 'order_items.order_id')
+                         ->where('order_items.vendor_id', '=', $vendorId);
+                })
+                ->select(
+                    'cancellations.*',
+                    'orders.order_number',
+                    'orders.customer_name'
+                )
+                ->whereNotNull('cancellations.id')
+                ->groupBy('cancellations.id', 'cancellations.order_id', 'cancellations.reason', 
+                         'cancellations.status', 'cancellations.created_at', 'orders.order_number', 
+                         'orders.customer_name');
+
+            // Durum filtreleme
+            if ($request->has('status') && $request->status) {
+                $query->where('cancellations.status', $request->status);
+            }
+
+            $cancellations = $query->orderBy('cancellations.created_at', 'desc')->paginate(20);
+
+            // İstatistikler
+            $stats = [
+                'total' => DB::connection('orders_db')->table('cancellations')
+                    ->leftJoin('orders', 'cancellations.order_id', '=', 'orders.id')
+                    ->leftJoin('order_items', function($join) use ($vendorId) {
+                        $join->on('orders.id', '=', 'order_items.order_id')
+                             ->where('order_items.vendor_id', '=', $vendorId);
+                    })
+                    ->whereNotNull('cancellations.id')
+                    ->distinct('cancellations.id')
+                    ->count('cancellations.id'),
+                'pending' => DB::connection('orders_db')->table('cancellations')
+                    ->leftJoin('orders', 'cancellations.order_id', '=', 'orders.id')
+                    ->leftJoin('order_items', function($join) use ($vendorId) {
+                        $join->on('orders.id', '=', 'order_items.order_id')
+                             ->where('order_items.vendor_id', '=', $vendorId);
+                    })
+                    ->where('cancellations.status', 'pending')
+                    ->whereNotNull('cancellations.id')
+                    ->distinct('cancellations.id')
+                    ->count('cancellations.id'),
+                'approved' => DB::connection('orders_db')->table('cancellations')
+                    ->leftJoin('orders', 'cancellations.order_id', '=', 'orders.id')
+                    ->leftJoin('order_items', function($join) use ($vendorId) {
+                        $join->on('orders.id', '=', 'order_items.order_id')
+                             ->where('order_items.vendor_id', '=', $vendorId);
+                    })
+                    ->where('cancellations.status', 'approved')
+                    ->whereNotNull('cancellations.id')
+                    ->distinct('cancellations.id')
+                    ->count('cancellations.id'),
+                'rejected' => DB::connection('orders_db')->table('cancellations')
+                    ->leftJoin('orders', 'cancellations.order_id', '=', 'orders.id')
+                    ->leftJoin('order_items', function($join) use ($vendorId) {
+                        $join->on('orders.id', '=', 'order_items.order_id')
+                             ->where('order_items.vendor_id', '=', $vendorId);
+                    })
+                    ->where('cancellations.status', 'rejected')
+                    ->whereNotNull('cancellations.id')
+                    ->distinct('cancellations.id')
+                    ->count('cancellations.id'),
+            ];
+
+            return view('vendor.cancellations.index', compact('cancellations', 'stats'));
+
+        } catch (\Exception $e) {
+            Log::error('Vendor cancellations index error: ' . $e->getMessage());
+            return back()->with('error', 'İptal talepleri yüklenirken hata oluştu.');
         }
     }
 }
